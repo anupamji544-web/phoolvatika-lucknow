@@ -6,3 +6,6 @@ server/*.db*
 server/.env
 .env
 .vercel
+
+.vercel
+.env*
