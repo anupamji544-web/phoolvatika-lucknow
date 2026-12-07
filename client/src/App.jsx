@@ -15,6 +15,7 @@ import HeroBanner from './components/HeroBanner';
 import CatalogSection from './components/CatalogSection';
 import PujaPassSection from './components/PujaPassSection';
 import EventDecorSection from './components/EventDecorSection';
+import ReviewsSection from './components/ReviewsSection';
 import WhatsAppSection from './components/WhatsAppSection';
 import CartDrawer from './components/CartDrawer';
 import PaymentModal from './components/PaymentModal';
@@ -25,6 +26,7 @@ import WhatsAppWidget from './components/WhatsAppWidget';
 export default function App() {
   const [config, setConfig] = useState({ whatsappNumber: '917754888738', storeName: 'PhoolVatika' });
   const [activeTab, setActiveTab] = useState('home');
+  const [theme, setTheme] = useState(() => localStorage.getItem('phoolvatika_theme') || 'rose');
   const [city, setCity] = useState('Gomti Nagar, Lucknow');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -55,6 +57,15 @@ export default function App() {
     setToast(message);
     setTimeout(() => setToast(null), 3500);
   }, []);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('phoolvatika_theme', theme);
+  }, [theme]);
+
+  function handleCycleTheme() {
+    setTheme((prev) => (prev === 'rose' ? 'dark' : prev === 'dark' ? 'emerald' : 'rose'));
+  }
 
   useEffect(() => {
     localStorage.setItem('phoolvatika_cart', JSON.stringify(cart));
@@ -155,6 +166,8 @@ export default function App() {
         onOpenCart={() => setCartOpen(true)}
         city={city}
         setCity={setCity}
+        theme={theme}
+        onCycleTheme={handleCycleTheme}
       />
 
       {toast && (
@@ -347,7 +360,10 @@ export default function App() {
           />
         )}
 
-        {/* 7. Dedicated WhatsApp Section */}
+        {/* 7. Client Reviews Section */}
+        {activeTab === 'home' && <ReviewsSection />}
+
+        {/* 8. Dedicated WhatsApp Section */}
         {activeTab === 'home' && (
           <WhatsAppSection whatsappNumber={config.whatsappNumber} city={city} />
         )}

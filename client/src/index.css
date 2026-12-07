@@ -9,11 +9,128 @@
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     background-color: #FFF7F8;
     color: #2D0A14;
+    transition: background-color 0.25s ease, color 0.25s ease;
   }
 
   .font-serif-display {
     font-family: 'Playfair Display', Georgia, serif;
   }
+}
+
+/* Dark Velvet Theme */
+html[data-theme='dark'] body {
+  background-color: #12060A !important;
+  color: #FFF1F3 !important;
+}
+
+html[data-theme='dark'] header {
+  background-color: rgba(24, 9, 14, 0.9) !important;
+  border-color: rgba(244, 63, 94, 0.2) !important;
+}
+
+html[data-theme='dark'] .bg-white {
+  background-color: #210B13 !important;
+  color: #FFF1F3 !important;
+}
+
+html[data-theme='dark'] .bg-\[\#FFF7F8\],
+html[data-theme='dark'] .bg-\[\#FFF7F8\]\/70,
+html[data-theme='dark'] .bg-\[\#FFF7F8\]\/60 {
+  background-color: #17070D !important;
+}
+
+html[data-theme='dark'] .bg-rose-50,
+html[data-theme='dark'] .bg-pink-50,
+html[data-theme='dark'] .bg-rose-100 {
+  background-color: rgba(244, 63, 94, 0.16) !important;
+}
+
+html[data-theme='dark'] .text-\[\#2D0A14\] {
+  color: #FFF1F3 !important;
+}
+
+html[data-theme='dark'] .text-gray-600,
+html[data-theme='dark'] .text-gray-500,
+html[data-theme='dark'] .text-gray-700 {
+  color: #D7B4BF !important;
+}
+
+html[data-theme='dark'] .text-rose-700,
+html[data-theme='dark'] .text-rose-600,
+html[data-theme='dark'] .text-red-700 {
+  color: #FDA4AF !important;
+}
+
+html[data-theme='dark'] .border-rose-100,
+html[data-theme='dark'] .border-rose-100\/80,
+html[data-theme='dark'] .border-rose-100\/70,
+html[data-theme='dark'] .border-rose-200 {
+  border-color: rgba(244, 63, 94, 0.24) !important;
+}
+
+html[data-theme='dark'] input,
+html[data-theme='dark'] textarea,
+html[data-theme='dark'] select {
+  color: #FFF1F3 !important;
+}
+
+/* Botanical Emerald Theme */
+html[data-theme='emerald'] body {
+  background-color: #F7F6F2 !important;
+  color: #0F1D16 !important;
+}
+
+html[data-theme='emerald'] header {
+  background-color: rgba(247, 246, 242, 0.9) !important;
+}
+
+html[data-theme='emerald'] .bg-\[\#FFF7F8\],
+html[data-theme='emerald'] .bg-\[\#FFF7F8\]\/70,
+html[data-theme='emerald'] .bg-\[\#FFF7F8\]\/60 {
+  background-color: #F3F5F2 !important;
+}
+
+html[data-theme='emerald'] .bg-rose-50,
+html[data-theme='emerald'] .bg-pink-50,
+html[data-theme='emerald'] .bg-rose-100 {
+  background-color: #ECFDF5 !important;
+}
+
+html[data-theme='emerald'] .text-\[\#2D0A14\] {
+  color: #0F1D16 !important;
+}
+
+html[data-theme='emerald'] .text-rose-700,
+html[data-theme='emerald'] .text-rose-600,
+html[data-theme='emerald'] .text-rose-500,
+html[data-theme='emerald'] .text-red-700,
+html[data-theme='emerald'] .text-red-500,
+html[data-theme='emerald'] .text-pink-600 {
+  color: #059669 !important;
+}
+
+html[data-theme='emerald'] .border-rose-100,
+html[data-theme='emerald'] .border-rose-100\/80,
+html[data-theme='emerald'] .border-rose-100\/70,
+html[data-theme='emerald'] .border-rose-200 {
+  border-color: #D1FAE5 !important;
+}
+
+html[data-theme='emerald'] .from-rose-600,
+html[data-theme='emerald'] .from-pink-500,
+html[data-theme='emerald'] .from-rose-500 {
+  --tw-gradient-from: #059669 !important;
+}
+
+html[data-theme='emerald'] .to-red-600,
+html[data-theme='emerald'] .to-rose-600,
+html[data-theme='emerald'] .to-red-500 {
+  --tw-gradient-to: #10B981 !important;
+}
+
+html[data-theme='emerald'] .bg-\[\#3B0A18\],
+html[data-theme='emerald'] footer.bg-\[\#3B0A18\] {
+  background-color: #0F1D16 !important;
 }
 
 .no-scrollbar::-webkit-scrollbar {

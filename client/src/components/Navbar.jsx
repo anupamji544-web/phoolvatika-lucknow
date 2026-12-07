@@ -10,6 +10,9 @@ import {
   HeartHandshake,
   Sparkles,
   Leaf,
+  Sun,
+  Moon,
+  Palette,
 } from 'lucide-react';
 
 export default function Navbar({
@@ -21,6 +24,8 @@ export default function Navbar({
   onOpenCart,
   city,
   setCity,
+  theme,
+  onCycleTheme,
 }) {
   const sectionTabs = [
     { id: 'single', label: 'Daily Flowers', icon: Leaf },
@@ -107,6 +112,22 @@ export default function Navbar({
                 className="w-full pl-8 pr-3 py-2 rounded-full bg-white text-xs text-[#2D0A14] placeholder:text-gray-400 border border-rose-100 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
               />
             </div>
+
+            <button
+              onClick={onCycleTheme}
+              className="flex items-center gap-1.5 px-2.5 py-2 rounded-full bg-white text-[#2D0A14] border border-rose-100 hover:text-rose-600 transition text-xs font-semibold"
+              title={`Switch Theme (Current: ${theme})`}
+              aria-label="Switch Theme"
+            >
+              {theme === 'dark' ? (
+                <Moon className="w-4 h-4 text-rose-500" />
+              ) : theme === 'emerald' ? (
+                <Palette className="w-4 h-4 text-emerald-600" />
+              ) : (
+                <Sun className="w-4 h-4 text-rose-500" />
+              )}
+              <span className="hidden xl:inline capitalize">{theme === 'rose' ? 'Pink' : theme}</span>
+            </button>
 
             <button
               onClick={() => setActiveTab('track')}
