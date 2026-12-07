@@ -46,8 +46,15 @@ html[data-theme='dark'] .bg-gray-100 {
 
 html[data-theme='dark'] .bg-rose-50,
 html[data-theme='dark'] .bg-pink-50,
-html[data-theme='dark'] .bg-rose-100 {
-  background-color: rgba(244, 63, 94, 0.18) !important;
+html[data-theme='dark'] .bg-rose-100,
+html[data-theme='dark'] .hover\:bg-rose-50\/80:hover,
+html[data-theme='dark'] .hover\:bg-rose-50:hover {
+  background-color: rgba(244, 63, 94, 0.22) !important;
+}
+
+html[data-theme='dark'] .hover\:text-rose-700:hover,
+html[data-theme='dark'] .hover\:text-rose-600:hover {
+  color: #FFFFFF !important;
 }
 
 html[data-theme='dark'] .text-\[\#2D0A14\],
