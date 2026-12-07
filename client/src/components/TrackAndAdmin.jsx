@@ -363,8 +363,8 @@ export function AdminStudioView({ onCatalogUpdated }) {
       <div className="grid lg:grid-cols-12 gap-6">
         {/* Orders + Event Bookings */}
         <div className="lg:col-span-8 space-y-6">
-          <div className="bg-white rounded-3xl p-5 sm:p-6 border border-gray-100">
-            <h3 className="font-bold text-lg text-[#14221B] mb-4">Recent Bouquet Orders</h3>
+          <div className="bg-white rounded-3xl p-5 sm:p-6 border border-rose-100">
+            <h3 className="font-bold text-lg text-[#2D0A14] mb-4">Recent Bouquet Orders</h3>
             {orders.length === 0 ? (
               <p className="text-sm text-gray-500">No orders placed yet.</p>
             ) : (
@@ -372,17 +372,17 @@ export function AdminStudioView({ onCatalogUpdated }) {
                 {orders.map((o) => (
                   <div
                     key={o.id}
-                    className="p-4 rounded-2xl bg-[#FAF9F6] border border-gray-100 flex flex-wrap items-center justify-between gap-3"
+                    className="p-4 rounded-2xl bg-[#FFF7F8] border border-rose-100 flex flex-wrap items-center justify-between gap-3"
                   >
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-bold text-emerald-700">{o.order_code}</span>
-                        <span className="text-xs font-semibold text-[#14221B]">{o.customer_name}</span>
+                        <span className="font-mono text-xs font-bold text-rose-700">{o.order_code}</span>
+                        <span className="text-xs font-semibold text-[#2D0A14]">{o.customer_name}</span>
                         <span className="text-xs text-gray-500">({o.customer_phone})</span>
                       </div>
                       <p className="text-xs text-gray-600 mt-1">
                         {o.items.map((i) => `${i.name} ×${i.qty}`).join(', ')} ·{' '}
-                        <strong className="text-[#14221B]">{formatINR(o.total)}</strong>
+                        <strong className="text-[#2D0A14]">{formatINR(o.total)}</strong>
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
@@ -407,8 +407,8 @@ export function AdminStudioView({ onCatalogUpdated }) {
             )}
           </div>
 
-          <div className="bg-white rounded-3xl p-5 sm:p-6 border border-gray-100">
-            <h3 className="font-bold text-lg text-[#14221B] mb-4">Marriage, Birthday & Event Inquiries</h3>
+          <div className="bg-white rounded-3xl p-5 sm:p-6 border border-rose-100">
+            <h3 className="font-bold text-lg text-[#2D0A14] mb-4">Marriage, Birthday & Event Inquiries</h3>
             {bookings.length === 0 ? (
               <p className="text-sm text-gray-500">No event bookings yet.</p>
             ) : (
@@ -416,16 +416,16 @@ export function AdminStudioView({ onCatalogUpdated }) {
                 {bookings.map((b) => (
                   <div
                     key={b.id}
-                    className="p-4 rounded-2xl bg-[#FAF9F6] border border-gray-100 flex flex-wrap items-center justify-between gap-3"
+                    className="p-4 rounded-2xl bg-[#FFF7F8] border border-rose-100 flex flex-wrap items-center justify-between gap-3"
                   >
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-bold text-[#14221B]">{b.booking_code}</span>
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">
+                        <span className="font-mono text-xs font-bold text-[#2D0A14]">{b.booking_code}</span>
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-semibold">
                           {b.event_type}
                         </span>
                       </div>
-                      <p className="text-xs font-bold text-[#14221B] mt-1">
+                      <p className="text-xs font-bold text-[#2D0A14] mt-1">
                         {b.package_title} — {b.customer_name} ({b.customer_phone})
                       </p>
                       <p className="text-xs text-gray-500">
@@ -455,10 +455,10 @@ export function AdminStudioView({ onCatalogUpdated }) {
         <div className="lg:col-span-4">
           <form
             onSubmit={handleAddProduct}
-            className="bg-white rounded-3xl p-5 sm:p-6 border border-gray-100 space-y-3.5"
+            className="bg-white rounded-3xl p-5 sm:p-6 border border-rose-100 space-y-3.5"
           >
-            <h3 className="font-bold text-lg text-[#14221B] flex items-center gap-2">
-              <Plus className="w-4 h-4 text-emerald-600" />
+            <h3 className="font-bold text-lg text-[#2D0A14] flex items-center gap-2">
+              <Plus className="w-4 h-4 text-rose-600" />
               Add New Bouquet
             </h3>
             <input
@@ -467,13 +467,13 @@ export function AdminStudioView({ onCatalogUpdated }) {
               value={newProd.name}
               onChange={(e) => setNewProd({ ...newProd, name: e.target.value })}
               placeholder="Bouquet Name"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] border border-gray-200 text-xs focus:outline-none focus:border-emerald-500"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFF7F8] border border-rose-100 text-xs focus:outline-none focus:border-rose-500"
             />
             <div className="grid grid-cols-2 gap-2.5">
               <select
                 value={newProd.category}
                 onChange={(e) => setNewProd({ ...newProd, category: e.target.value })}
-                className="px-3 py-2.5 rounded-xl bg-[#FAF9F6] border border-gray-200 text-xs focus:outline-none focus:border-emerald-500"
+                className="px-3 py-2.5 rounded-xl bg-[#FFF7F8] border border-rose-100 text-xs focus:outline-none focus:border-rose-500"
               >
                 <option value="Fresh Bouquets">Fresh Bouquets</option>
                 <option value="Luxury Roses">Luxury Roses</option>
@@ -488,7 +488,7 @@ export function AdminStudioView({ onCatalogUpdated }) {
                 value={newProd.price}
                 onChange={(e) => setNewProd({ ...newProd, price: e.target.value })}
                 placeholder="Price (₹)"
-                className="px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] border border-gray-200 text-xs focus:outline-none focus:border-emerald-500"
+                className="px-3.5 py-2.5 rounded-xl bg-[#FFF7F8] border border-rose-100 text-xs focus:outline-none focus:border-rose-500"
               />
             </div>
             <input
@@ -496,12 +496,12 @@ export function AdminStudioView({ onCatalogUpdated }) {
               value={newProd.stems_info}
               onChange={(e) => setNewProd({ ...newProd, stems_info: e.target.value })}
               placeholder="Stems (e.g. 18 Pink Roses • Eucalyptus)"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] border border-gray-200 text-xs focus:outline-none focus:border-emerald-500"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFF7F8] border border-rose-100 text-xs focus:outline-none focus:border-rose-500"
             />
             <select
               value={newProd.image}
               onChange={(e) => setNewProd({ ...newProd, image: e.target.value })}
-              className="w-full px-3 py-2.5 rounded-xl bg-[#FAF9F6] border border-gray-200 text-xs focus:outline-none focus:border-emerald-500"
+              className="w-full px-3 py-2.5 rounded-xl bg-[#FFF7F8] border border-rose-100 text-xs focus:outline-none focus:border-rose-500"
             >
               <option value="/images/bouquet-pastel-peony.jpg">Pastel Peony & Sage</option>
               <option value="/images/bouquet-pink-orchid.jpg">Pink Orchid Glass Vase</option>
@@ -514,7 +514,7 @@ export function AdminStudioView({ onCatalogUpdated }) {
               value={newProd.description}
               onChange={(e) => setNewProd({ ...newProd, description: e.target.value })}
               placeholder="Description..."
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] border border-gray-200 text-xs focus:outline-none focus:border-emerald-500"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFF7F8] border border-rose-100 text-xs focus:outline-none focus:border-rose-500"
             />
             <button
               type="submit"

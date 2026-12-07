@@ -24,8 +24,8 @@ html[data-theme='dark'] body {
 }
 
 html[data-theme='dark'] header {
-  background-color: rgba(24, 9, 14, 0.9) !important;
-  border-color: rgba(244, 63, 94, 0.2) !important;
+  background-color: rgba(24, 9, 14, 0.92) !important;
+  border-color: rgba(244, 63, 94, 0.22) !important;
 }
 
 html[data-theme='dark'] .bg-white {
@@ -35,43 +35,68 @@ html[data-theme='dark'] .bg-white {
 
 html[data-theme='dark'] .bg-\[\#FFF7F8\],
 html[data-theme='dark'] .bg-\[\#FFF7F8\]\/70,
-html[data-theme='dark'] .bg-\[\#FFF7F8\]\/60 {
+html[data-theme='dark'] .bg-\[\#FFF7F8\]\/60,
+html[data-theme='dark'] .bg-\[\#FAF9F6\],
+html[data-theme='dark'] .bg-\[\#F7F6F2\],
+html[data-theme='dark'] .bg-gray-50,
+html[data-theme='dark'] .bg-gray-100 {
   background-color: #17070D !important;
+  color: #FFF1F3 !important;
 }
 
 html[data-theme='dark'] .bg-rose-50,
 html[data-theme='dark'] .bg-pink-50,
 html[data-theme='dark'] .bg-rose-100 {
-  background-color: rgba(244, 63, 94, 0.16) !important;
+  background-color: rgba(244, 63, 94, 0.18) !important;
 }
 
-html[data-theme='dark'] .text-\[\#2D0A14\] {
+html[data-theme='dark'] .text-\[\#2D0A14\],
+html[data-theme='dark'] .text-\[\#14221B\],
+html[data-theme='dark'] .text-\[\#0F1D16\],
+html[data-theme='dark'] .text-gray-900,
+html[data-theme='dark'] .text-gray-800 {
   color: #FFF1F3 !important;
 }
 
+html[data-theme='dark'] .text-gray-700,
 html[data-theme='dark'] .text-gray-600,
 html[data-theme='dark'] .text-gray-500,
-html[data-theme='dark'] .text-gray-700 {
-  color: #D7B4BF !important;
+html[data-theme='dark'] .text-gray-400 {
+  color: #E3C2CD !important;
 }
 
 html[data-theme='dark'] .text-rose-700,
 html[data-theme='dark'] .text-rose-600,
-html[data-theme='dark'] .text-red-700 {
+html[data-theme='dark'] .text-red-700,
+html[data-theme='dark'] .text-rose-800 {
   color: #FDA4AF !important;
 }
 
 html[data-theme='dark'] .border-rose-100,
 html[data-theme='dark'] .border-rose-100\/80,
 html[data-theme='dark'] .border-rose-100\/70,
-html[data-theme='dark'] .border-rose-200 {
-  border-color: rgba(244, 63, 94, 0.24) !important;
+html[data-theme='dark'] .border-rose-200,
+html[data-theme='dark'] .border-gray-100,
+html[data-theme='dark'] .border-gray-200 {
+  border-color: rgba(244, 63, 94, 0.25) !important;
 }
 
 html[data-theme='dark'] input,
 html[data-theme='dark'] textarea,
 html[data-theme='dark'] select {
+  background-color: #17070D !important;
   color: #FFF1F3 !important;
+  border-color: rgba(244, 63, 94, 0.3) !important;
+}
+
+html[data-theme='dark'] input::placeholder,
+html[data-theme='dark'] textarea::placeholder {
+  color: #C99AA9 !important;
+}
+
+html[data-theme='dark'] select option {
+  background-color: #210B13;
+  color: #FFF1F3;
 }
 
 /* Botanical Emerald Theme */
