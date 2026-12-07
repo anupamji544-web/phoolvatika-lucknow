@@ -21,7 +21,7 @@ seedDatabase();
 
 const app = express();
 const PORT = Number(process.env.PORT) || 5050;
-const WHATSAPP_NUMBER = (process.env.WHATSAPP_BUSINESS_NUMBER || '919876543210').replace(/\D/g, '');
+const WHATSAPP_NUMBER = (process.env.WHATSAPP_BUSINESS_NUMBER || '917754888738').replace(/\D/g, '');
 const STORE_NAME = process.env.STORE_NAME || 'PhoolVatika Floral & Events';
 
 app.use(cors());
