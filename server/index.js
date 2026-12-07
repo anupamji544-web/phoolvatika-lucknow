@@ -78,6 +78,19 @@ app.get('/api/config', (_req, res) => {
       'Mahanagar',
       'Jankipuram',
       'Rajajipuram',
+      'Chowk',
+      'Aminabad',
+      'Ashiyana',
+      'Vikas Nagar',
+      'Vrindavan Yojana',
+      'Sushant Golf City',
+    ],
+    deliveryOptions: [
+      { id: 'morning_puja', label: '6 AM Morning Puja Slot', eta: '6:00 AM – 8:00 AM', fee: 29, freeAbove: 499 },
+      { id: 'standard', label: 'Doorstep Same-Day Delivery', eta: '2–3 Hours', fee: 49, freeAbove: 499 },
+      { id: 'express', label: 'Express 60-Min Delivery', eta: '45–60 Mins', fee: 79, freeAbove: null },
+      { id: 'midnight', label: 'Midnight Surprise (11 PM)', eta: '11:00 PM – 11:59 PM', fee: 149, freeAbove: null },
+      { id: 'pickup', label: 'Studio Pickup (Gomti Nagar)', eta: 'Ready in 30 Mins', fee: 0, freeAbove: 0 },
     ],
   });
 });
@@ -301,8 +314,19 @@ app.post('/api/orders', (req, res) => {
     }
   }
 
-  const deliveryFee = subtotal - discount >= 499 ? 0 : 49;
-  const total = Math.max(0, subtotal - discount + deliveryFee);
+  const deliveryOption = req.body.delivery_option || 'standard';
+  const netSubtotal = Math.max(0, subtotal - discount);
+  let deliveryFee = netSubtotal >= 499 ? 0 : 49;
+  if (deliveryOption === 'pickup') {
+    deliveryFee = 0;
+  } else if (deliveryOption === 'express') {
+    deliveryFee = 79;
+  } else if (deliveryOption === 'midnight') {
+    deliveryFee = 149;
+  } else if (deliveryOption === 'morning_puja') {
+    deliveryFee = netSubtotal >= 499 ? 0 : 29;
+  }
+  const total = netSubtotal + deliveryFee;
   const orderCode = generateCode('PHL');
   const method = payment_method || 'upi';
   const paymentStatus = method === 'cod' ? 'cod_pending' : 'pending';

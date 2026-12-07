@@ -16,6 +16,7 @@ import CatalogSection from './components/CatalogSection';
 import PujaPassSection from './components/PujaPassSection';
 import EventDecorSection from './components/EventDecorSection';
 import ReviewsSection from './components/ReviewsSection';
+import DeliveryLocationsSection from './components/DeliveryLocationsSection';
 import WhatsAppSection from './components/WhatsAppSection';
 import CartDrawer from './components/CartDrawer';
 import PaymentModal from './components/PaymentModal';
@@ -360,10 +361,21 @@ export default function App() {
           />
         )}
 
-        {/* 7. Client Reviews Section */}
+        {/* 7. Delivery Options & Lucknow Locations */}
+        {activeTab === 'home' && (
+          <DeliveryLocationsSection
+            city={city}
+            onSelectCity={(newCity) => {
+              setCity(newCity);
+              showToast(`Delivery area set to ${newCity}`);
+            }}
+          />
+        )}
+
+        {/* 8. Client Reviews Section */}
         {activeTab === 'home' && <ReviewsSection />}
 
-        {/* 8. Dedicated WhatsApp Section */}
+        {/* 9. Dedicated WhatsApp Section */}
         {activeTab === 'home' && (
           <WhatsAppSection whatsappNumber={config.whatsappNumber} city={city} />
         )}

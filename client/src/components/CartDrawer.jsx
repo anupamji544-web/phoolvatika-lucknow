@@ -41,7 +41,9 @@ export default function CartDrawer({
 
   const todayStr = new Date().toISOString().split('T')[0];
   const [deliveryDate, setDeliveryDate] = useState(todayStr);
+  const [deliveryOption, setDeliveryOption] = useState('morning_puja');
   const [deliverySlot, setDeliverySlot] = useState('Morning Puja (6 AM - 8 AM)');
+  const [selectedArea, setSelectedArea] = useState(city || 'Gomti Nagar, Lucknow');
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [deliveryAddress, setDeliveryAddress] = useState('');
@@ -52,8 +54,16 @@ export default function CartDrawer({
 
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
   const discount = promo?.discount || 0;
-  const deliveryFee = subtotal === 0 ? 0 : subtotal - discount >= 499 ? 0 : 49;
-  const total = Math.max(0, subtotal - discount + deliveryFee);
+  const netSubtotal = Math.max(0, subtotal - discount);
+  let deliveryFee = 0;
+  if (subtotal > 0) {
+    if (deliveryOption === 'pickup') deliveryFee = 0;
+    else if (deliveryOption === 'express') deliveryFee = 79;
+    else if (deliveryOption === 'midnight') deliveryFee = 149;
+    else if (deliveryOption === 'morning_puja') deliveryFee = netSubtotal >= 499 ? 0 : 29;
+    else deliveryFee = netSubtotal >= 499 ? 0 : 49;
+  }
+  const total = netSubtotal + deliveryFee;
 
   async function handleApplyPromo(codeToTry = promoInput) {
     setPromoError('');
@@ -69,7 +79,7 @@ export default function CartDrawer({
 
   async function submitOrder(mode) {
     setError('');
-    if (!customerName.trim() || !customerPhone.trim() || !deliveryAddress.trim()) {
+    if (!customerName.trim() || !customerPhone.trim() || (deliveryOption !== 'pickup' && !deliveryAddress.trim())) {
       setError('Please enter your name, phone number, and delivery address.');
       return;
     }
@@ -79,8 +89,9 @@ export default function CartDrawer({
       const res = await api.createOrder({
         customer_name: customerName,
         customer_phone: customerPhone,
-        delivery_address: deliveryAddress,
-        city,
+        delivery_address: deliveryOption === 'pickup' ? `Studio Pickup (${deliveryAddress || 'Gomti Nagar'})` : deliveryAddress,
+        city: selectedArea || city,
+        delivery_option: deliveryOption,
         delivery_date: deliveryDate,
         delivery_slot: deliverySlot,
         is_gift: isGift,
@@ -325,12 +336,72 @@ export default function CartDrawer({
               </div>
             </>
           ) : (
-            /* Step 2: Delivery Details */
+            /* Step 2: Delivery Options, Location & Details */
             <div className="bg-white rounded-2xl p-5 border border-rose-100/80 space-y-3.5">
               <p className="text-xs font-bold text-[#2D0A14] flex items-center gap-1.5">
                 <Clock className="w-4 h-4 text-rose-500" />
-                Where & When should we deliver?
+                Delivery Option & Lucknow Location
               </p>
+
+              {/* Delivery Option Pills */}
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { id: 'morning_puja', label: '6 AM Puja', sub: netSubtotal >= 499 ? 'Free' : '₹29', slot: 'Morning Puja (6 AM - 8 AM)' },
+                  { id: 'standard', label: 'Same-Day', sub: netSubtotal >= 499 ? 'Free' : '₹49', slot: 'Afternoon (12 PM - 4 PM)' },
+                  { id: 'express', label: '60-Min Express', sub: '₹79', slot: 'Express 60 Mins' },
+                  { id: 'midnight', label: 'Midnight (11 PM)', sub: '₹149', slot: 'Midnight Surprise (11 PM)' },
+                  { id: 'pickup', label: 'Studio Pickup', sub: 'Free (Gomti Nagar)', slot: 'Studio Pickup (30 Mins)' },
+                ].map((opt) => {
+                  const active = deliveryOption === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => {
+                        setDeliveryOption(opt.id);
+                        setDeliverySlot(opt.slot);
+                      }}
+                      className={`p-2.5 rounded-xl border text-left transition ${
+                        active
+                          ? 'bg-[#3B0A18] text-white border-[#3B0A18]'
+                          : 'bg-[#FFF7F8] text-[#2D0A14] border-rose-100 hover:border-rose-300'
+                      }`}
+                    >
+                      <span className="block text-xs font-bold">{opt.label}</span>
+                      <span className={`block text-[10px] ${active ? 'text-pink-200' : 'text-rose-600 font-semibold'}`}>
+                        {opt.sub}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Lucknow Area Picker */}
+              <div>
+                <label className="text-[11px] font-bold text-gray-500 block mb-1">
+                  Lucknow Location
+                </label>
+                <select
+                  value={selectedArea}
+                  onChange={(e) => setSelectedArea(e.target.value)}
+                  className="w-full px-3 py-2.5 rounded-xl bg-[#FFF7F8] border border-rose-100 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-rose-500/30"
+                >
+                  <option value="Gomti Nagar, Lucknow">Gomti Nagar, Lucknow</option>
+                  <option value="Hazratganj, Lucknow">Hazratganj, Lucknow</option>
+                  <option value="Indira Nagar, Lucknow">Indira Nagar, Lucknow</option>
+                  <option value="Aliganj, Lucknow">Aliganj, Lucknow</option>
+                  <option value="Alambagh, Lucknow">Alambagh, Lucknow</option>
+                  <option value="Mahanagar, Lucknow">Mahanagar, Lucknow</option>
+                  <option value="Jankipuram, Lucknow">Jankipuram, Lucknow</option>
+                  <option value="Rajajipuram, Lucknow">Rajajipuram, Lucknow</option>
+                  <option value="Chowk, Lucknow">Chowk, Lucknow</option>
+                  <option value="Aminabad, Lucknow">Aminabad, Lucknow</option>
+                  <option value="Ashiyana, Lucknow">Ashiyana, Lucknow</option>
+                  <option value="Vikas Nagar, Lucknow">Vikas Nagar, Lucknow</option>
+                  <option value="Vrindavan Yojana, Lucknow">Vrindavan Yojana, Lucknow</option>
+                  <option value="Sushant Golf City, Lucknow">Sushant Golf City, Lucknow</option>
+                </select>
+              </div>
 
               <div className="grid grid-cols-2 gap-2.5">
                 <input
@@ -382,7 +453,7 @@ export default function CartDrawer({
                   rows={3}
                   value={deliveryAddress}
                   onChange={(e) => setDeliveryAddress(e.target.value)}
-                  placeholder={`House/Flat & Street in ${city} (Lucknow Only) *`}
+                  placeholder={`House/Flat & Street in ${selectedArea} *`}
                   className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-[#FFF7F8] border border-rose-100 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/30"
                 />
               </div>

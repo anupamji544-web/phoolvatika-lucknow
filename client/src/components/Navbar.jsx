@@ -75,6 +75,14 @@ export default function Navbar({
                 <option value="Aliganj, Lucknow">Aliganj</option>
                 <option value="Alambagh, Lucknow">Alambagh</option>
                 <option value="Mahanagar, Lucknow">Mahanagar</option>
+                <option value="Jankipuram, Lucknow">Jankipuram</option>
+                <option value="Rajajipuram, Lucknow">Rajajipuram</option>
+                <option value="Chowk, Lucknow">Chowk</option>
+                <option value="Aminabad, Lucknow">Aminabad</option>
+                <option value="Ashiyana, Lucknow">Ashiyana</option>
+                <option value="Vikas Nagar, Lucknow">Vikas Nagar</option>
+                <option value="Vrindavan Yojana, Lucknow">Vrindavan Yojana</option>
+                <option value="Sushant Golf City, Lucknow">Sushant Golf City</option>
               </select>
             </div>
           </div>
