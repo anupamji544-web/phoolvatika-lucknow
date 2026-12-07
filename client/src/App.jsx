@@ -25,7 +25,7 @@ import { TrackOrderView, AdminStudioView } from './components/TrackAndAdmin';
 import WhatsAppWidget from './components/WhatsAppWidget';
 
 export default function App() {
-  const [config, setConfig] = useState({ whatsappNumber: '917054645610', storeName: 'PhoolVatika' });
+  const [config, setConfig] = useState({ whatsappNumber: '919876543210', storeName: 'PhoolVatika' });
   const [activeTab, setActiveTab] = useState('home');
   const [theme, setTheme] = useState(() => localStorage.getItem('phoolvatika_theme') || 'rose');
   const [city, setCity] = useState('Gomti Nagar, Lucknow');
