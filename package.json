@@ -1,0 +1,20 @@
+{
+  "name": "phoolvatika-floral-events",
+  "version": "1.0.0",
+  "description": "Full-stack flower bouquet, marriage & birthday event decoration ordering platform with payment & WhatsApp integration",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c green,cyan \"npm.cmd --prefix server run dev\" \"npm.cmd --prefix client run dev\"",
+    "build": "npm.cmd --prefix client run build",
+    "vercel-build": "npm install --prefix client && npm run build --prefix client",
+    "start": "npm.cmd --prefix server start"
+  },
+  "dependencies": {
+    "concurrently": "^9.2.1",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0"
+  }
+}
