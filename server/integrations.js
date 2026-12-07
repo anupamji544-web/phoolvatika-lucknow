@@ -15,7 +15,7 @@ function getEnvConfig() {
   return {
     storeName: process.env.STORE_NAME || 'PhoolVatika Floral & Events',
     storeEmail: process.env.STORE_EMAIL || '',
-    whatsappNumber: (process.env.WHATSAPP_BUSINESS_NUMBER || '917754888738').replace(/\D/g, ''),
+    whatsappNumber: (process.env.WHATSAPP_BUSINESS_NUMBER || '917054645610').replace(/\D/g, ''),
     whatsappCloudToken: process.env.WHATSAPP_CLOUD_TOKEN || '',
     whatsappPhoneId: process.env.WHATSAPP_PHONE_NUMBER_ID || '',
     whatsappAdminPhone: (process.env.WHATSAPP_ADMIN_PHONE || process.env.WHATSAPP_BUSINESS_NUMBER || '').replace(/\D/g, ''),
