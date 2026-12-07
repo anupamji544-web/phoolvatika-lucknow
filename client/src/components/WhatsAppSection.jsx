@@ -45,7 +45,14 @@ const PRESETS = [
 
 export default function WhatsAppSection({ whatsappNumber, city }) {
   const [topic, setTopic] = useState(PRESETS[0].id);
-  const [note, setNote] = useState('');
+  const [note, setNote] = useState('Hi PhoolVatika Lucknow! I want to order fresh flowers today.');
+
+  const quickMessages = [
+    'Send 250g Genda + 250g Desi Gulab tomorrow 6 AM',
+    'Book Daily Puja Flower Monthly Pass (500g/day)',
+    'Need Wedding Varmala pair details & rates',
+    'Share quote for Marriage / Birthday decoration',
+  ];
 
   const message = [
     `Namaste PhoolVatika Lucknow! 🌸`,
@@ -129,8 +136,20 @@ export default function WhatsAppSection({ whatsappNumber, city }) {
 
           <div>
             <label className="text-[11px] font-semibold text-pink-200 block mb-1.5">
-              Optional Note (flower weight, date, or Lucknow address)
+              Your WhatsApp Message (tap a quick message or type your own)
             </label>
+            <div className="flex flex-wrap gap-1.5 mb-2">
+              {quickMessages.map((qm) => (
+                <button
+                  key={qm}
+                  type="button"
+                  onClick={() => setNote(qm)}
+                  className="text-[10px] px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-pink-100 border border-white/10 transition text-left"
+                >
+                  {qm}
+                </button>
+              ))}
+            </div>
             <textarea
               rows={3}
               value={note}

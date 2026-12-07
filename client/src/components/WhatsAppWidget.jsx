@@ -1,10 +1,11 @@
-import { X, Flower2, HeartHandshake, Cake, PackageCheck, ArrowUpRight, Flame } from 'lucide-react';
+import { X, Flower2, HeartHandshake, Cake, PackageCheck, ArrowUpRight, Flame, Send } from 'lucide-react';
 import { useState } from 'react';
 import { buildWhatsAppLink } from '../api';
 import WhatsAppIcon from './WhatsAppIcon';
 
 export default function WhatsAppWidget({ whatsappNumber }) {
   const [open, setOpen] = useState(false);
+  const [customMsg, setCustomMsg] = useState('');
 
   const quickTopics = [
     {
@@ -90,6 +91,33 @@ export default function WhatsAppWidget({ whatsappNumber }) {
                 </a>
               );
             })}
+
+            {/* Custom Message Input */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const text = customMsg.trim() || 'Hi PhoolVatika Lucknow! 🌸';
+                window.open(buildWhatsAppLink(whatsappNumber, text), '_blank', 'noreferrer');
+                setCustomMsg('');
+              }}
+              className="pt-2 flex items-center gap-2"
+            >
+              <input
+                type="text"
+                value={customMsg}
+                onChange={(e) => setCustomMsg(e.target.value)}
+                placeholder="Type your WhatsApp message..."
+                className="flex-1 px-3 py-2 rounded-full bg-white border border-rose-200 text-xs text-[#2D0A14] focus:outline-none focus:border-rose-400"
+              />
+              <button
+                type="submit"
+                className="p-2.5 rounded-full bg-[#25D366] hover:bg-[#1fb857] text-white shadow-sm transition shrink-0"
+                title="Send on WhatsApp"
+                aria-label="Send WhatsApp message"
+              >
+                <Send className="w-3.5 h-3.5" />
+              </button>
+            </form>
           </div>
         </div>
       )}
