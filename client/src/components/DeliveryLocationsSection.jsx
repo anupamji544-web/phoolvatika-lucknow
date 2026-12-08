@@ -130,3 +130,4 @@ export default function DeliveryLocationsSection({ city, onSelectCity }) {
     </section>
   );
 }
+
