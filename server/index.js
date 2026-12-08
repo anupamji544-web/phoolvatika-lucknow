@@ -7,6 +7,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const db = require('./db');
 const { seedDatabase } = require('./seed');
+const { syncToSupabase, updateInSupabase } = require('./supabase');
 const {
   getEnvConfig,
   getIntegrationStatus,
@@ -168,6 +169,7 @@ app.post('/api/products', (req, res) => {
     image || '/images/bouquet-pastel-peony.jpg'
   );
   const created = db.prepare('SELECT * FROM products WHERE id = ?').get(info.lastInsertRowid);
+  syncToSupabase('products', created).catch(() => {});
   res.status(201).json(created);
 });
 
@@ -363,6 +365,7 @@ app.post('/api/orders', (req, res) => {
   );
 
   const createdOrder = db.prepare('SELECT * FROM orders WHERE order_code = ?').get(orderCode);
+  syncToSupabase('orders', createdOrder).catch(() => {});
   const whatsappText = [
     `🌸 *New Order on ${STORE_NAME}*`,
     `Order ID: *${orderCode}*`,
@@ -448,6 +451,7 @@ app.post('/api/bookings', (req, res) => {
   );
 
   const created = db.prepare('SELECT * FROM event_bookings WHERE booking_code = ?').get(bookingCode);
+  syncToSupabase('event_bookings', created).catch(() => {});
   const whatsappText = [
     `✨ *Event Decoration Booking — ${STORE_NAME}*`,
     `Booking ID: *${bookingCode}*`,
@@ -586,6 +590,12 @@ app.post('/api/payments/verify', async (req, res) => {
     `).run(txRef, method || intent.method, intent.target_code);
 
     const order = db.prepare('SELECT * FROM orders WHERE order_code = ?').get(intent.target_code);
+    updateInSupabase('orders', 'order_code', intent.target_code, {
+      payment_status: 'paid',
+      payment_ref: txRef,
+      payment_method: method || intent.method,
+      order_status: 'confirmed',
+    }).catch(() => {});
     const items = JSON.parse(order.items_json);
     record = { ...order, items };
     customerEmail = order.customer_email;
@@ -635,13 +645,13 @@ app.post('/api/payments/verify', async (req, res) => {
   }
 
   // Non-blocking platform dispatch (Meta WhatsApp Cloud API + Resend Email if configured)
-  dispatchWhatsAppCloudAlert({ targetCode: intent.target_code, text: alertMsg }).catch(() => {});
+  dispatchWhatsAppCloudAlert({ targetCode: intent.target_code, text: alertMsg }).catch(() => { });
   dispatchEmailReceipt({
     targetCode: intent.target_code,
     to: customerEmail,
     subject: `${STORE_NAME} Confirmation — ${intent.target_code}`,
     html: `<p>${alertMsg.replace(/\n/g, '<br/>')}</p>`,
-  }).catch(() => {});
+  }).catch(() => { });
 
   res.json({
     verified: true,
@@ -660,11 +670,12 @@ const PUJA_PASS_PLANS = [
     price: 999,
     mrp: 1470,
     per_day: 33,
-    badge: 'Starts 250g/Day',
+    trial_days: 3,
+    badge: '3 Days FREE · 250g/Day',
     includes: [
+      'First 3 days FREE trial (33 days total)',
       '250g fresh Genda + Rose Petals daily',
-      'Belpatra & Tulsi leaves included',
-      'Free 6 AM – 8 AM Lucknow delivery (30 days)',
+      'Belpatra & Tulsi leaves + free Lucknow delivery',
     ],
   },
   {
@@ -674,11 +685,12 @@ const PUJA_PASS_PLANS = [
     price: 1899,
     mrp: 2670,
     per_day: 63,
-    badge: 'Most Popular',
+    trial_days: 3,
+    badge: 'Most Popular · 3 Days FREE',
     includes: [
+      'First 3 days FREE trial (33 days total)',
       '500g Genda + 1 fresh Mala daily',
       'Desi Gulab, Gudhal & Belpatra rotation',
-      'Priority festival & Somvar/Mangalwar mix',
     ],
   },
   {
@@ -688,11 +700,12 @@ const PUJA_PASS_PLANS = [
     price: 3499,
     mrp: 4990,
     per_day: 116,
-    badge: 'Best Value',
+    trial_days: 3,
+    badge: 'Best Value · 3 Days FREE',
     includes: [
+      'First 3 days FREE trial (33 days total)',
       '1kg fresh Genda + 2 Malas daily',
       'Mogra, Kamal Lotus, Rose & Sacred Leaves',
-      'Pause or reschedule anytime on WhatsApp',
     ],
   },
 ];
@@ -761,10 +774,11 @@ app.post('/api/puja-passes', (req, res) => {
   );
 
   const created = db.prepare('SELECT * FROM puja_passes WHERE pass_code = ?').get(passCode);
+  syncToSupabase('puja_passes', created).catch(() => {});
   const whatsappText = [
     `🌸 *Monthly Puja Flower Pass — ${STORE_NAME}*`,
     `Pass ID: *${passCode}*`,
-    `Plan: ${plan.name} (${plan.daily_weight}/day · 30 Days)`,
+    `Plan: ${plan.name} (${plan.daily_weight}/day · 3 Days FREE + 30 Days)`,
     `Rate: *₹${plan.price}/month* (₹${plan.per_day}/day)`,
     `Subscriber: ${customer_name} (${customer_phone})`,
     `Starts: ${start_date} · Morning Slot: ${slot}`,

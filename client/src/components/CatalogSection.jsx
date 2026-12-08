@@ -58,8 +58,8 @@ export default function CatalogSection({
         )}
       </div>
 
-      {/* Minimal 4-Column Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      {/* Responsive 2-Col Mobile / 4-Col Desktop Grid */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
         {items.map((item) => {
           const tier = itemType === 'puja' ? getSelectedTier(item) : null;
           const displayPrice = tier ? tier.price : item.price;
@@ -71,7 +71,7 @@ export default function CatalogSection({
           return (
             <div
               key={`${itemType}-${item.id}`}
-              className="group bg-white rounded-3xl p-3.5 border border-rose-100/80 shadow-[0_2px_14px_rgba(190,18,60,0.04)] hover:shadow-[0_14px_34px_rgba(190,18,60,0.1)] transition-all duration-300 flex flex-col"
+              className="group bg-white rounded-2xl sm:rounded-3xl p-2.5 sm:p-3.5 border border-rose-100/80 shadow-[0_2px_14px_rgba(190,18,60,0.04)] hover:shadow-[0_14px_34px_rgba(190,18,60,0.1)] transition-all duration-300 flex flex-col"
             >
               {/* Clean Photo (no clutter overlays) */}
               <div
@@ -89,7 +89,7 @@ export default function CatalogSection({
               <div className="px-0.5 flex-1 flex flex-col">
                 <h3
                   onClick={() => setQuickView({ item, tier })}
-                  className="font-bold text-[#2D0A14] text-sm sm:text-base leading-snug line-clamp-1 cursor-pointer hover:text-rose-600 transition"
+                  className="font-bold text-[#2D0A14] text-xs sm:text-base leading-snug line-clamp-2 min-h-[2.1rem] sm:min-h-0 cursor-pointer hover:text-rose-600 transition"
                 >
                   {item.name}
                 </h3>
@@ -129,12 +129,12 @@ export default function CatalogSection({
 
                 {/* Price + Add */}
                 <div className="mt-auto pt-3.5 flex items-center justify-between gap-2">
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="text-lg font-extrabold text-[#2D0A14]">
+                  <div className="flex items-baseline gap-1">
+                    <span className="text-sm sm:text-lg font-extrabold text-[#2D0A14]">
                       {formatINR(displayPrice)}
                     </span>
                     {displayMrp && (
-                      <span className="text-xs text-gray-400 line-through">
+                      <span className="hidden sm:inline text-xs text-gray-400 line-through">
                         {formatINR(displayMrp)}
                       </span>
                     )}

@@ -43,7 +43,7 @@ export default function WhatsAppWidget({ whatsappNumber }) {
   return (
     <div className="fixed bottom-24 right-4 md:bottom-6 md:right-6 z-40 flex flex-col items-end gap-3">
       {open && (
-        <div className="w-80 rounded-3xl bg-white shadow-2xl border border-rose-100 overflow-hidden animate-in fade-in slide-in-from-bottom-3">
+        <div className="w-[calc(100vw-2rem)] sm:w-80 max-h-[72dvh] overflow-y-auto rounded-3xl bg-white shadow-2xl border border-rose-100 overflow-hidden animate-in fade-in slide-in-from-bottom-3">
           <div className="bg-[#3B0A18] text-white px-5 py-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-[#25D366] flex items-center justify-center text-white shadow-inner">

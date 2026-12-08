@@ -1,13 +1,19 @@
 @import "tailwindcss";
 
 @layer base {
-  html {
+  html,
+  body {
+    overflow-x: hidden;
     scroll-behavior: smooth;
   }
 
   body {
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     background-color: #FFF7F8;
+    background-image:
+      radial-gradient(circle at 10% 12%, rgba(244, 63, 94, 0.08) 0%, transparent 38%),
+      radial-gradient(circle at 90% 25%, rgba(236, 72, 153, 0.07) 0%, transparent 35%),
+      radial-gradient(circle at 50% 85%, rgba(225, 29, 72, 0.05) 0%, transparent 45%);
     color: #2D0A14;
     transition: background-color 0.25s ease, color 0.25s ease;
   }
@@ -167,6 +173,31 @@ html[data-theme='emerald'] footer.bg-\[\#3B0A18\] {
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+@keyframes petalFall {
+  0% {
+    transform: translateY(-10vh) translateX(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(50vh) translateX(18px) rotate(160deg);
+  }
+  100% {
+    transform: translateY(110vh) translateX(-12px) rotate(320deg);
+  }
+}
+
+.petal-fall {
+  animation-name: petalFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .petal-fall {
+    animation: none;
+    display: none;
+  }
 }
 .no-scrollbar {
   -ms-overflow-style: none;

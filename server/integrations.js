@@ -27,6 +27,8 @@ function getEnvConfig() {
       process.env.GOOGLE_MAPS_URL || 'https://maps.google.com/?q=Gomti+Nagar,+Lucknow,+Uttar+Pradesh',
     instagramUrl: process.env.INSTAGRAM_URL || 'https://instagram.com/phoolvatika.lucknow',
     publicBaseUrl: process.env.PUBLIC_BASE_URL || 'http://localhost:5050',
+    supabaseUrl: process.env.SUPABASE_URL || '',
+    supabaseKey: process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || '',
   };
 }
 
@@ -80,6 +82,14 @@ function getIntegrationStatus() {
       connected: Boolean(cfg.googleMapsUrl),
       mode: 'active',
       envHint: 'GOOGLE_MAPS_URL',
+    },
+    {
+      id: 'supabase',
+      name: 'Supabase Database',
+      category: 'Cloud PostgreSQL Persistence',
+      connected: Boolean(cfg.supabaseUrl && cfg.supabaseKey),
+      mode: cfg.supabaseUrl && cfg.supabaseKey ? 'live_api' : 'needs_keys',
+      envHint: 'SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY',
     },
     {
       id: 'instagram',

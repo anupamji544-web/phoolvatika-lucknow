@@ -1,21 +1,33 @@
-import { CalendarCheck, CheckCircle2, Sun, X, CreditCard, User, Phone, MapPin, Calendar } from 'lucide-react';
+import {
+  Crown,
+  X,
+  CheckCircle2,
+  CalendarCheck,
+  CreditCard,
+  User,
+  Phone,
+  MapPin,
+  Calendar,
+  Sparkles,
+} from 'lucide-react';
 import { useState } from 'react';
 import { api, formatINR } from '../api';
 import WhatsAppIcon from './WhatsAppIcon';
 
-export default function PujaPassSection({
+export default function MembershipWidget({
   plans,
   city,
   onPassCreatedForPayment,
   onPassWhatsApp,
 }) {
+  const [panelOpen, setPanelOpen] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState(null);
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [deliveryAddress, setDeliveryAddress] = useState('');
   const tomorrowStr = new Date(Date.now() + 86400000).toISOString().split('T')[0];
   const [startDate, setStartDate] = useState(tomorrowStr);
-  const [morningSlot, setMorningSlot] = useState('6:00 AM - 7:30 AM');
+  const [morningSlot, setMorningSlot] = useState('6:30 AM – 7:30 AM');
   const [flowerPreference, setFlowerPreference] = useState(
     'Daily Mix (Genda, Gulab, Belpatra, Tulsi)'
   );
@@ -46,6 +58,7 @@ export default function PujaPassSection({
       });
 
       setSelectedPlan(null);
+      setPanelOpen(false);
       if (mode === 'whatsapp') {
         onPassWhatsApp(res.pass, res.whatsappUrl);
       } else {
@@ -59,120 +72,123 @@ export default function PujaPassSection({
   }
 
   return (
-    <section id="puja-pass-section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-      <div className="bg-white rounded-[2rem] p-6 sm:p-8 border border-rose-100 shadow-[0_6px_28px_rgba(190,18,60,0.05)]">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
-          <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-bold mb-2">
-              <Sun className="w-3.5 h-3.5 text-red-500" />
-              30-Day Morning Subscription · Lucknow Only
-            </div>
-            <h2 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#2D0A14]">
-              Daily Puja Flower Monthly Pass
-            </h2>
-            <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
-              Fresh morning puja flowers at your doorstep every day at 6 AM — starting at just ₹33/day.
-            </p>
-          </div>
-          <span className="self-start sm:self-auto px-3.5 py-1.5 rounded-full bg-pink-50 text-rose-700 text-xs font-bold border border-rose-200 whitespace-nowrap">
-            Save up to 32% Monthly
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {plans.map((plan) => {
-            const popular = plan.badge === 'Most Popular';
-            return (
-              <div
-                key={plan.id}
-                className={`rounded-3xl p-5 flex flex-col justify-between border transition-all ${
-                  popular
-                    ? 'bg-gradient-to-br from-[#3B0A18] to-[#5B0E24] text-white border-[#3B0A18] shadow-xl shadow-rose-950/15'
-                    : 'bg-[#FFF7F8]/70 text-[#2D0A14] border-rose-100 hover:bg-white hover:shadow-md'
-                }`}
-              >
+    <>
+      {/* Floating Side-Corner Membership Button & Window (Bottom-Left) */}
+      <div className="fixed bottom-24 left-4 lg:bottom-6 lg:left-6 z-40 flex flex-col items-start gap-3">
+        {panelOpen && !selectedPlan && (
+          <div className="w-[calc(100vw-2rem)] sm:w-[360px] max-h-[72dvh] overflow-y-auto rounded-3xl bg-white shadow-2xl border border-rose-200 animate-in fade-in slide-in-from-bottom-3">
+            <div className="bg-gradient-to-r from-[#3B0A18] to-[#5B0E24] text-white px-5 py-4 flex items-center justify-between sticky top-0 z-10">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-amber-400 to-rose-500 text-white flex items-center justify-center shadow">
+                  <Crown className="w-5 h-5" />
+                </div>
                 <div>
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <span
-                      className={`px-3 py-1 rounded-full text-[11px] font-bold ${
-                        popular
-                          ? 'bg-rose-500 text-white'
-                          : 'bg-rose-100 text-rose-800'
-                      }`}
-                    >
-                      {plan.badge}
-                    </span>
-                    <span
-                      className={`text-xs font-bold ${
-                        popular ? 'text-pink-200' : 'text-rose-600'
-                      }`}
-                    >
-                      {plan.daily_weight}/day
-                    </span>
-                  </div>
+                  <p className="font-bold text-sm leading-tight">Puja Flower Membership</p>
+                  <p className="text-[11px] text-pink-200 flex items-center gap-1">
+                    <Sparkles className="w-3 h-3 text-amber-300" />
+                    First 3 Days FREE · Lucknow
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setPanelOpen(false)}
+                className="p-1.5 rounded-full hover:bg-white/15 text-rose-200 hover:text-white transition"
+                aria-label="Close membership window"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
 
-                  <h3 className="font-serif-display text-xl font-bold">{plan.name}</h3>
-
-                  <div className="mt-3 flex items-baseline gap-2">
-                    <span className="text-3xl font-extrabold">{formatINR(plan.price)}</span>
-                    <span
-                      className={`text-xs ${
-                        popular ? 'text-pink-200' : 'text-gray-500'
-                      }`}
-                    >
-                      / 30 days ({formatINR(plan.per_day)}/day)
-                    </span>
-                  </div>
-                  <p
-                    className={`text-xs line-through mt-0.5 ${
-                      popular ? 'text-rose-300/70' : 'text-gray-400'
+            <div className="p-4 space-y-3 bg-[#FFF7F8]">
+              {plans.map((plan) => {
+                const popular = plan.id === 'family-puja-500';
+                return (
+                  <div
+                    key={plan.id}
+                    className={`rounded-2xl p-4 border transition ${
+                      popular
+                        ? 'bg-gradient-to-br from-[#3B0A18] to-[#5B0E24] text-white border-[#3B0A18] shadow-md'
+                        : 'bg-white text-[#2D0A14] border-rose-100'
                     }`}
                   >
-                    MRP {formatINR(plan.mrp)}
-                  </p>
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <span
+                        className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
+                          popular ? 'bg-rose-500 text-white' : 'bg-rose-100 text-rose-800'
+                        }`}
+                      >
+                        {plan.badge}
+                      </span>
+                      <span className={`text-xs font-bold ${popular ? 'text-pink-200' : 'text-rose-600'}`}>
+                        {plan.daily_weight}/day
+                      </span>
+                    </div>
 
-                  <ul className="mt-4 space-y-2">
-                    {plan.includes.map((inc, idx) => (
-                      <li key={idx} className="flex items-start gap-2 text-xs leading-relaxed">
-                        <CheckCircle2
-                          className={`w-4 h-4 shrink-0 mt-0.5 ${
-                            popular ? 'text-pink-300' : 'text-rose-500'
-                          }`}
-                        />
-                        <span className={popular ? 'text-rose-100' : 'text-gray-600'}>{inc}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                    <div className="flex items-baseline justify-between gap-2">
+                      <h4 className="font-bold text-sm">{plan.name}</h4>
+                      <span className="text-base font-extrabold shrink-0">
+                        {formatINR(plan.price)}
+                        <span className="text-[10px] font-normal opacity-80">/mo</span>
+                      </span>
+                    </div>
 
-                <button
-                  onClick={() => {
-                    setError('');
-                    setSelectedPlan(plan);
-                  }}
-                  className={`mt-6 w-full py-3 px-4 rounded-full text-xs font-bold flex items-center justify-center gap-2 transition active:scale-95 ${
-                    popular
-                      ? 'bg-gradient-to-r from-pink-500 to-red-500 hover:from-pink-400 hover:to-red-400 text-white shadow-md'
-                      : 'bg-gradient-to-r from-rose-600 to-red-600 hover:from-pink-600 hover:to-red-700 text-white shadow-xs'
-                  }`}
-                >
-                  <CalendarCheck className="w-4 h-4" />
-                  Start Monthly Pass
-                </button>
-              </div>
-            );
-          })}
-        </div>
+                    <ul className="mt-2 space-y-1">
+                      {plan.includes.slice(0, 2).map((inc, i) => (
+                        <li key={i} className="flex items-center gap-1.5 text-[11px] opacity-90">
+                          <CheckCircle2
+                            className={`w-3.5 h-3.5 shrink-0 ${
+                              popular ? 'text-pink-300' : 'text-rose-500'
+                            }`}
+                          />
+                          <span>{inc}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    <button
+                      onClick={() => {
+                        setError('');
+                        setSelectedPlan(plan);
+                      }}
+                      className="mt-3 w-full py-2 px-3 rounded-full bg-gradient-to-r from-pink-500 via-rose-500 to-red-600 hover:from-pink-600 hover:to-red-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition"
+                    >
+                      <CalendarCheck className="w-3.5 h-3.5" />
+                      Start 3 Days Free
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Unique Floating Crown Membership Button */}
+        <button
+          onClick={() => setPanelOpen((v) => !v)}
+          className="group relative flex items-center gap-2 bg-gradient-to-r from-[#3B0A18] via-rose-700 to-red-600 hover:from-rose-600 hover:to-red-700 text-white font-bold px-3 sm:px-4 py-2.5 sm:py-3.5 rounded-full shadow-xl shadow-rose-950/30 border border-pink-300/30 transition-all hover:scale-105 active:scale-95"
+          aria-label="Puja Flower Membership"
+        >
+          <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 text-[#3B0A18] flex items-center justify-center shadow-inner">
+            <Crown className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+          </span>
+          <span className="text-xs sm:text-sm whitespace-nowrap">
+            <span className="sm:hidden">Pass</span>
+            <span className="hidden sm:inline">Monthly Pass</span>
+          </span>
+          <span className="px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-300 text-[#3B0A18] text-[9px] sm:text-[10px] font-extrabold">
+            3d FREE
+          </span>
+        </button>
       </div>
 
-      {/* Monthly Pass Subscription Modal */}
+      {/* Subscription Checkout Modal */}
       {selectedPlan && (
         <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-[2rem] max-w-lg w-full overflow-hidden shadow-2xl border border-rose-100">
+          <div className="bg-white rounded-[2rem] max-w-lg w-full max-h-[90dvh] overflow-y-auto shadow-2xl border border-rose-100">
             <div className="bg-[#3B0A18] text-white px-6 py-5 flex items-center justify-between">
               <div>
                 <p className="text-xs text-pink-300 font-semibold">
-                  30-Day Lucknow Morning Pass · {selectedPlan.daily_weight}/day
+                  First 3 Days FREE · {selectedPlan.daily_weight}/day
                 </p>
                 <h3 className="font-serif-display text-xl font-bold mt-0.5">
                   {selectedPlan.name} — {formatINR(selectedPlan.price)}/mo
@@ -226,8 +242,10 @@ export default function PujaPassSection({
                   onChange={(e) => setMorningSlot(e.target.value)}
                   className="px-3 py-2.5 rounded-xl bg-[#FFF7F8] border border-rose-100 text-xs font-semibold focus:outline-none focus:border-rose-500"
                 >
-                  <option value="6:00 AM - 7:30 AM">6:00 AM – 7:30 AM</option>
-                  <option value="7:30 AM - 9:00 AM">7:30 AM – 9:00 AM</option>
+                  <option value="5:30 AM – 6:30 AM">5:30 AM – 6:30 AM (Early Puja)</option>
+                  <option value="6:30 AM – 7:30 AM">6:30 AM – 7:30 AM (Morning)</option>
+                  <option value="7:30 AM – 9:00 AM">7:30 AM – 9:00 AM (Late Morning)</option>
+                  <option value="5:00 PM – 6:30 PM">5:00 PM – 6:30 PM (Evening Aarti)</option>
                 </select>
               </div>
 
@@ -292,6 +310,6 @@ export default function PujaPassSection({
           </div>
         </div>
       )}
-    </section>
+    </>
   );
 }

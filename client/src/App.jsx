@@ -13,8 +13,9 @@ import { api, buildWhatsAppLink } from './api';
 import Navbar from './components/Navbar';
 import HeroBanner from './components/HeroBanner';
 import CatalogSection from './components/CatalogSection';
-import PujaPassSection from './components/PujaPassSection';
+import MembershipWidget from './components/MembershipWidget';
 import EventDecorSection from './components/EventDecorSection';
+import PetalOverlay from './components/PetalOverlay';
 import ReviewsSection from './components/ReviewsSection';
 import DeliveryLocationsSection from './components/DeliveryLocationsSection';
 import WhatsAppSection from './components/WhatsAppSection';
@@ -158,6 +159,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col pb-24 lg:pb-0">
+      <PetalOverlay />
       <Navbar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -254,28 +256,6 @@ export default function App() {
             whatsappNumber={config.whatsappNumber}
             isFocused={activeTab === 'single'}
             onViewOnly={() => setActiveTab('single')}
-          />
-        )}
-
-        {/* Daily Puja Flower Monthly Pass */}
-        {(showSection('single') || activeTab === 'puja') && (
-          <PujaPassSection
-            plans={passPlans}
-            city={city}
-            onPassCreatedForPayment={(pass, whatsappUrl) => {
-              setPaymentTarget({
-                type: 'pass',
-                record: pass,
-                whatsappUrl,
-              });
-            }}
-            onPassWhatsApp={(pass, whatsappUrl) => {
-              setWhatsappConfirmation({
-                title: 'Monthly Puja Pass Ready!',
-                code: pass.pass_code,
-                url: whatsappUrl,
-              });
-            }}
           />
         )}
 
@@ -526,6 +506,25 @@ export default function App() {
         onGoToTrack={(code) => {
           setTrackCode(code);
           setActiveTab('track');
+        }}
+      />
+
+      <MembershipWidget
+        plans={passPlans}
+        city={city}
+        onPassCreatedForPayment={(pass, whatsappUrl) => {
+          setPaymentTarget({
+            type: 'pass',
+            record: pass,
+            whatsappUrl,
+          });
+        }}
+        onPassWhatsApp={(pass, whatsappUrl) => {
+          setWhatsappConfirmation({
+            title: 'Monthly Puja Pass Ready!',
+            code: pass.pass_code,
+            url: whatsappUrl,
+          });
         }}
       />
 
