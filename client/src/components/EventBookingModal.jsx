@@ -14,6 +14,7 @@ import { useState, useEffect } from 'react';
 import { api, formatINR } from '../api';
 
 const EVENT_TYPES = [
+  'Balloon Decoration',
   'Marriage & Wedding',
   'Birthday Party',
   'Engagement & Haldi',

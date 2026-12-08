@@ -8,7 +8,7 @@ export default function EventDecorSection({
   onBookEvent,
   whatsappNumber,
 }) {
-  const filters = ['All', 'Marriage & Wedding', 'Birthday Party', 'Engagement & Haldi', 'Anniversary & Proposals', 'Corporate & Other'];
+  const filters = ['All', 'Balloon Decoration', 'Marriage & Wedding', 'Birthday Party', 'Engagement & Haldi', 'Anniversary & Proposals', 'Corporate & Other'];
 
   return (
     <section id="events-section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
