@@ -1078,6 +1078,317 @@ app.get('/api/admin/stats', (_req, res) => {
   });
 });
 
+// Local Zero-Token Floral & Puja AI Concierge Agent (queries live catalog & orders only when user chats)
+app.post('/api/chat', (req, res) => {
+  const rawMsg = String(req.body?.message || '').trim();
+  const city = String(req.body?.city || 'Lucknow').trim() || 'Lucknow';
+  const lower = rawMsg.toLowerCase();
+
+  const defaultQuickReplies = [
+    'Bouquets under ₹700',
+    '6 AM Puja Pass (3 Days Free)',
+    'Wedding Varmala & Decor',
+    'Delivery slots in Lucknow',
+    'Today promo codes',
+  ];
+
+  const whatsappUrl = buildWhatsAppUrl(
+    rawMsg
+      ? `Hi PhoolVatika Lucknow! 🌸 Customer query from chat: ${rawMsg}`
+      : 'Hi PhoolVatika Lucknow! 🌸 I need help choosing flowers.'
+  );
+
+  if (!rawMsg) {
+    return res.json({
+      reply: `Namaste! 🌸 I am your PhoolVatika Lucknow AI Concierge. Ask me for fresh bouquets by budget, 250g+ daily puja flowers & samagri, 3-day free morning pass, event decor, promo codes, or type your order code (e.g. PHL-...) to track!`,
+      suggestions: [],
+      quickReplies: defaultQuickReplies,
+      actions: [],
+      whatsappUrl,
+    });
+  }
+
+  // 1. Live Order / Booking / Pass Tracking Lookup
+  const codeMatch = rawMsg.match(/\b(PHL|EVT|PJP)-[A-Z0-9]{4,10}\b/i);
+  const phoneMatch = rawMsg.match(/\b[6-9]\d{9}\b/);
+  if (codeMatch || phoneMatch || /\b(track|status|where is my order|my booking)\b/i.test(lower)) {
+    const queryTerm = codeMatch ? codeMatch[0].toUpperCase() : phoneMatch ? phoneMatch[0] : '';
+    if (queryTerm) {
+      const order = db
+        .prepare('SELECT * FROM orders WHERE UPPER(order_code) = ? OR customer_phone = ? ORDER BY id DESC LIMIT 1')
+        .get(queryTerm, queryTerm);
+      const booking = db
+        .prepare('SELECT * FROM event_bookings WHERE UPPER(booking_code) = ? OR customer_phone = ? ORDER BY id DESC LIMIT 1')
+        .get(queryTerm, queryTerm);
+      const pass = db
+        .prepare('SELECT * FROM puja_passes WHERE UPPER(pass_code) = ? OR customer_phone = ? ORDER BY id DESC LIMIT 1')
+        .get(queryTerm, queryTerm);
+
+      const lines = [];
+      if (order) {
+        lines.push(`📦 Order ${order.order_code}: Status "${order.order_status}" · Payment: ${order.payment_status} · Total ₹${order.total} · Delivery: ${order.delivery_date} (${order.delivery_slot}).`);
+      }
+      if (booking) {
+        lines.push(`🎊 Event ${booking.booking_code} (${booking.package_title}): Status "${booking.booking_status}" · Event Date: ${booking.event_date} · Estimate ₹${booking.estimated_total}.`);
+      }
+      if (pass) {
+        lines.push(`👑 Puja Pass ${pass.pass_code} (${pass.plan_name}): Status "${pass.pass_status}" · Starts ${pass.start_date} (${pass.morning_slot}).`);
+      }
+
+      if (lines.length > 0) {
+        return res.json({
+          reply: lines.join('\n'),
+          suggestions: [],
+          quickReplies: ['Bouquets under ₹700', 'Order more puja flowers', 'Today promo codes'],
+          actions: [{ label: 'Open Full Tracker', type: 'tab', value: 'track' }],
+          whatsappUrl,
+        });
+      }
+
+      return res.json({
+        reply: `I couldn't find an order, booking, or pass matching "${queryTerm}". Please double-check the code (PHL-... / EVT-... / PJP-...) or 10-digit mobile number, or open the Track tab.`,
+        suggestions: [],
+        quickReplies: defaultQuickReplies,
+        actions: [{ label: 'Open Tracker Tab', type: 'tab', value: 'track' }],
+        whatsappUrl,
+      });
+    }
+
+    return res.json({
+      reply: `Sure! Paste your order code (e.g. PHL-XXXXXX), booking code (EVT-XXXXXX), or 10-digit phone number right here and I'll fetch live status immediately.`,
+      suggestions: [],
+      quickReplies: ['Delivery slots in Lucknow', 'Bouquets under ₹700', 'Today promo codes'],
+      actions: [{ label: 'Go to Track Order', type: 'tab', value: 'track' }],
+      whatsappUrl,
+    });
+  }
+
+  // 2. Promo Codes & Offers Intent
+  if (/\b(promo|coupon|discount|offer|code|deal|save)\b/i.test(lower)) {
+    const promos = db.prepare('SELECT * FROM promo_codes WHERE active = 1').all();
+    const promoText = promos.length
+      ? promos
+          .map((p) => {
+            const val = p.discount_type === 'percent' ? `${p.discount_value}% OFF` : `₹${p.discount_value} OFF`;
+            return `• ${p.code}: ${val} (${p.description}, min ₹${p.min_order})`;
+          })
+          .join('\n')
+      : '• PHOOL10: 10% OFF bouquets\n• PUJA50: ₹50 OFF daily puja baskets';
+
+    return res.json({
+      reply: `Here are today's active PhoolVatika offers (also free Lucknow delivery on orders ₹499+):\n${promoText}`,
+      suggestions: [],
+      quickReplies: ['Bouquets under ₹700', 'Best seller roses', '6 AM Puja Pass (3 Days Free)'],
+      actions: [],
+      whatsappUrl,
+    });
+  }
+
+  // 3. Monthly Puja Pass (3 Days Free Trial) Intent
+  if (/\b(pass|monthly|subscription|subscribe|3\s*day|trial|daily mandir)\b/i.test(lower)) {
+    const planLines = PUJA_PASS_PLANS.map(
+      (p) => `• ${p.name} (${p.daily_weight}/day): ₹${p.price}/mo · 3 Days FREE Trial included`
+    ).join('\n');
+
+    return res.json({
+      reply: `Every Monthly Puja Pass includes 3 Days FREE morning delivery first at 6 AM in ${city}:\n${planLines}\nTap "Monthly Pass" at the bottom-left corner to activate!`,
+      suggestions: [],
+      quickReplies: ['Puja flower boxes', 'Pooja samagri & diya', 'Morning delivery fee'],
+      actions: [{ label: 'Browse Puja Boxes', type: 'tab', value: 'puja' }],
+      whatsappUrl,
+    });
+  }
+
+  // 4. Delivery Slots & Lucknow Coverage Intent
+  if (/\b(deliver|delivery|shipping|fee|slot|timing|time|6\s*am|midnight|express|area|gomti|hazratganj|indira|pickup)\b/i.test(lower)) {
+    return res.json({
+      reply: `We deliver fresh daily across Lucknow (Gomti Nagar, Hazratganj, Indira Nagar, Aliganj, Mahanagar, Alambagh, Jankipuram, Ashiyana, Sushant Golf City & more):\n• 6 AM Morning Puja Slot: ₹29 (FREE ₹499+)\n• Same-Day 2–3 Hr Delivery: ₹49 (FREE ₹499+)\n• Express 60-Min Delivery: ₹79\n• Midnight 11 PM Surprise: ₹149\n• Studio Pickup (Gomti Nagar): FREE in 30 mins`,
+      suggestions: [],
+      quickReplies: ['Bouquets under ₹700', 'Puja flowers 250g', 'Today promo codes'],
+      actions: [{ label: 'See Delivery Areas', type: 'scroll', value: 'delivery-locations' }],
+      whatsappUrl,
+    });
+  }
+
+  // 5. Event / Birthday / Marriage Decor Intent
+  if (/\b(event|decor|decoration|birthday|marriage|wedding|mandap|haldi|mehndi|proposal|candlelight|stage|balloon)\b/i.test(lower) && !/\bvarmala\b|\bjaimala\b/i.test(lower)) {
+    const events = db.prepare('SELECT * FROM event_packages ORDER BY is_popular DESC, base_price ASC').all();
+    const matchedEvents = events.filter((ev) => {
+      const hay = `${ev.title} ${ev.event_type} ${ev.highlights}`.toLowerCase();
+      return lower.split(/\s+/).some((w) => w.length > 3 && hay.includes(w));
+    });
+    const list = (matchedEvents.length ? matchedEvents : events).slice(0, 3);
+    const lines = list.map((e) => `• ${e.title} (${e.price_label} · ${e.capacity})`).join('\n');
+
+    return res.json({
+      reply: `We style weddings, haldi, birthdays, and candlelight setups across Lucknow:\n${lines}\nVisit Event Decor to customize guest count & floral theme!`,
+      suggestions: [],
+      quickReplies: ['Wedding Varmala pairs', 'Delivery slots in Lucknow', 'Today promo codes'],
+      actions: [{ label: 'Explore Event Decor', type: 'tab', value: 'events' }],
+      whatsappUrl,
+    });
+  }
+
+  // Greeting intent
+  if (/^(hi|hello|hey|namaste|hii+|good\s*(morning|afternoon|evening)|help)\b[!.\s?]*$/i.test(lower)) {
+    return res.json({
+      reply: `Namaste! 🌸 Welcome to PhoolVatika Lucknow. I'm your AI Concierge (instant replies, zero wait!). Ask me to recommend bouquets by budget, find daily puja flowers & samagri, check 3-day free Monthly Pass, see promo codes, or track an order code!`,
+      suggestions: [],
+      quickReplies: defaultQuickReplies,
+      actions: [],
+      whatsappUrl,
+    });
+  }
+
+  // Extract budget cap if mentioned (e.g. "under 700", "below ₹1000")
+  const budgetMatch = lower.match(/\b(?:under|below|within|upto|up to|max|less than|around|budget)\s*₹?\s*(\d{2,5})\b/);
+  const maxPrice = budgetMatch ? Number(budgetMatch[1]) : null;
+
+  // Check for Custom Bouquet Builder intent
+  if (/\b(custom|customise|customize|build|mix|create my own)\b/i.test(lower)) {
+    return res.json({
+      reply: `You can design your own custom bouquet starting at ₹299! Pick stem count (8–36 stems), mix roses, orchids, peonies, sunflowers, mogra & baby's breath, choose kraft/sage/vase/gift box wrap, and add greeting cards or bento cakes.`,
+      suggestions: [],
+      quickReplies: ['Bouquets under ₹700', 'View 3D Bouquets', 'Today promo codes'],
+      actions: [{ label: 'Open Custom Bouquet Studio', type: 'tab', value: 'bouquets' }],
+      whatsappUrl,
+    });
+  }
+
+  // 6. Smart Catalog Search across Products (Bouquets + Varmala) & Puja Items (Single Flowers + Boxes + Samagri)
+  const stopWords = new Set(['the', 'and', 'for', 'with', 'best', 'good', 'some', 'want', 'need', 'give', 'show', 'under', 'below', 'from', 'price', 'rate', 'cost', 'flowers', 'flower', 'fresh', 'lucknow']);
+  const keywordMap = {
+    gulab: 'rose',
+    genda: 'marigold',
+    phool: 'flower',
+    jaimala: 'varmala',
+    shaadi: 'wedding',
+    pooja: 'puja',
+    hawan: 'havan',
+    diya: 'diya',
+    babys: 'baby',
+    valentine: 'rose',
+    anniversary: 'rose',
+    love: 'rose',
+    romantic: 'rose',
+  };
+
+  const tokens = lower
+    .replace(/[^\w\s]/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length >= 2 && !stopWords.has(w) && !/^\d+$/.test(w))
+    .map((w) => keywordMap[w] || w);
+
+  const products = db.prepare('SELECT * FROM products WHERE in_stock = 1 ORDER BY is_featured DESC, price ASC').all();
+  const pujaItems = db.prepare('SELECT * FROM puja_items WHERE in_stock = 1 ORDER BY id ASC').all();
+
+  const wantsVarmala = /\b(varmala|jaimala|wedding garland)\b/i.test(lower);
+  const wantsPuja = /\b(puja|pooja|mandir|genda|belpatra|tulsi|kamal|lotus|mogra|samagri|diya|hawan|havan|kapoor|prasad|250g|500g)\b/i.test(lower);
+  const wantsBouquet = /\b(bouquet|bouquets|vase|box|combo|cake|sunflower|orchid|peony|rose|roses|babys|baby)\b/i.test(lower);
+
+  const candidates = [];
+
+  products.forEach((p) => {
+    const isVar = p.category === 'Varmala';
+    const hay = `${p.name} ${p.category} ${p.description} ${p.stems_info}`.toLowerCase();
+    let score = 0;
+    tokens.forEach((t) => {
+      if (hay.includes(t)) score += 3;
+    });
+    if (wantsVarmala && isVar) score += 5;
+    if (wantsBouquet && !isVar) score += 2;
+    if (p.is_featured) score += 0.5;
+
+    if (maxPrice !== null && p.price > maxPrice) return;
+    candidates.push({
+      score,
+      item_type: 'product',
+      id: p.id,
+      slug: p.slug,
+      name: p.name,
+      subtitle: p.stems_info,
+      price: p.price,
+      image: p.image,
+      box_size: null,
+      category: p.category,
+      sectionId: isVar ? 'varmala-section' : 'bouquets-section',
+      tabId: isVar ? 'varmala' : 'bouquets',
+    });
+  });
+
+  pujaItems.forEach((item) => {
+    let tiers = [];
+    try {
+      tiers = JSON.parse(item.pricing_tiers || '[]');
+    } catch {
+      tiers = [];
+    }
+    const baseTier = tiers[0] || null;
+    const displayPrice = baseTier ? baseTier.price : item.price;
+    if (maxPrice !== null && displayPrice > maxPrice) return;
+
+    const hay = `${item.name} ${item.category} ${item.description} ${item.contents_info}`.toLowerCase();
+    let score = 0;
+    tokens.forEach((t) => {
+      if (hay.includes(t)) score += 3;
+    });
+    if (wantsPuja) score += 3;
+    const isSingle = item.category === 'Daily Flowers';
+    const isSamagri = item.category === 'Pooja Samagri';
+
+    candidates.push({
+      score,
+      item_type: 'puja',
+      id: item.id,
+      slug: item.slug,
+      name: baseTier ? `${item.name} (${baseTier.size})` : item.name,
+      subtitle: item.contents_info,
+      price: displayPrice,
+      image: item.image,
+      box_size: baseTier ? baseTier.size : null,
+      category: baseTier ? `${item.category} · ${baseTier.weight}` : item.category,
+      sectionId: isSingle ? 'single-flowers-section' : isSamagri ? 'pooja-items-section' : 'puja-boxes-section',
+      tabId: isSingle ? 'single' : isSamagri ? 'samagri' : 'puja',
+    });
+  });
+
+  const matched = candidates
+    .filter((c) => c.score > 0)
+    .sort((a, b) => b.score - a.score || a.price - b.price);
+
+  const fallbackBouquets = candidates
+    .filter((c) => c.item_type === 'product' && c.tabId === 'bouquets')
+    .sort((a, b) => a.price - b.price);
+
+  const picks = (matched.length > 0 ? matched : fallbackBouquets).slice(0, 3);
+
+  if (picks.length > 0) {
+    const intro = maxPrice
+      ? `Here are top fresh picks ${wantsVarmala ? 'for varmala ' : wantsPuja ? 'for puja ' : ''}under ₹${maxPrice} (tap Add to Bag or view in catalog):`
+      : matched.length > 0
+        ? `Here are the best matching fresh blooms & essentials from our Lucknow studio:`
+        : `Here are popular PhoolVatika bouquets for Lucknow delivery—tap any item to add straight to your bag, or chat with our human florist on WhatsApp:`;
+
+    return res.json({
+      reply: intro,
+      suggestions: picks,
+      quickReplies: ['Custom bouquet from ₹299', 'Today promo codes', 'Delivery slots in Lucknow'],
+      actions: picks[0]
+        ? [{ label: `View All in ${picks[0].tabId === 'puja' || picks[0].tabId === 'single' ? 'Puja Store' : picks[0].tabId === 'varmala' ? 'Varmala' : 'Bouquets'}`, type: 'tab', value: picks[0].tabId }]
+        : [],
+      whatsappUrl,
+    });
+  }
+
+  return res.json({
+    reply: `I couldn't find an item within ₹${maxPrice || 200}. Our daily puja packs start at ₹59 (250g+) and bouquets start at ₹449—you can also message our human florist directly on WhatsApp for custom quotes!`,
+    suggestions: [],
+    quickReplies: defaultQuickReplies,
+    actions: [{ label: 'Browse All Flowers', type: 'tab', value: 'all' }],
+    whatsappUrl,
+  });
+});
+
 // Serve built React app in standalone production
 if (!process.env.VERCEL) {
   const clientDist = path.join(__dirname, '..', 'client', 'dist');

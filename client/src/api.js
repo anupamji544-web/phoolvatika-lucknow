@@ -63,6 +63,8 @@ export const api = {
     request('/puja-passes', { method: 'POST', body: JSON.stringify(payload) }),
   getAdminStats: () => request('/admin/stats'),
   getIntegrations: () => request('/admin/integrations'),
+  askChatAgent: (message, city = 'Lucknow') =>
+    request('/chat', { method: 'POST', body: JSON.stringify({ message, city }) }),
 };
 
 export function formatINR(amount) {

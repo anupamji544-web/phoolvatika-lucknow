@@ -581,7 +581,19 @@ export default function App() {
         }}
       />
 
-      <WhatsAppWidget whatsappNumber={config.whatsappNumber} />
+      <WhatsAppWidget
+        whatsappNumber={config.whatsappNumber}
+        city={city}
+        onAddToCart={handleAddToCart}
+        onNavigateSection={(tab, scrollTarget) => {
+          if (tab) setActiveTab(tab);
+          if (scrollTarget) {
+            setTimeout(() => {
+              document.getElementById(scrollTarget)?.scrollIntoView({ behavior: 'smooth' });
+            }, 80);
+          }
+        }}
+      />
     </div>
   );
 }
