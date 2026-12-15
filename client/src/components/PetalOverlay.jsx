@@ -30,7 +30,7 @@ export default function PetalOverlay() {
             animationDuration: p.duration,
             transform: `rotate(${p.rotate})`,
           }}
-          className="petal-fall absolute -top-8 text-rose-400"
+          className="petal-fall absolute -top-8"
           fill="currentColor"
         >
           <path d="M12 2C9.5 6 6 9.5 6 13.5C6 17.2 8.7 20 12 20C15.3 20 18 17.2 18 13.5C18 9.5 14.5 6 12 2Z" />

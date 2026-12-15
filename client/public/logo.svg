@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="pvBg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="55%" stop-color="#0EA5E9" />
+      <stop offset="100%" stop-color="#0369A1" />
+    </linearGradient>
+    <linearGradient id="pvGold" x1="16" y1="12" x2="48" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF3C7" />
+      <stop offset="50%" stop-color="#FDE68A" />
+      <stop offset="100%" stop-color="#F59E0B" />
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="58" height="58" rx="18" fill="url(#pvBg)" />
+  <rect x="5.5" y="5.5" width="53" height="53" rx="15.5" stroke="url(#pvGold)" stroke-opacity="0.55" stroke-width="1.5" />
+  <path d="M32 13C27.5 19.5 26 26.5 32 34C38 26.5 36.5 19.5 32 13Z" fill="#FFF1F2" />
+  <path d="M18.5 23.5C19 31.2 23.8 36 31 36.5C28.5 29.8 24.5 25.2 18.5 23.5Z" fill="#FFE4E6" fill-opacity="0.92" />
+  <path d="M45.5 23.5C45 31.2 40.2 36 33 36.5C35.5 29.8 39.5 25.2 45.5 23.5Z" fill="#FFE4E6" fill-opacity="0.92" />
+  <path d="M15 35.5C19.5 41.2 26 42.5 32 39.5C26 37 20.5 35.5 15 35.5Z" fill="url(#pvGold)" />
+  <path d="M49 35.5C44.5 41.2 38 42.5 32 39.5C38 37 43.5 35.5 49 35.5Z" fill="url(#pvGold)" />
+  <path d="M32 39.5V48.5" stroke="url(#pvGold)" stroke-width="2.4" stroke-linecap="round" />
+  <path d="M23.5 47.5C27.5 45.2 36.5 45.2 40.5 47.5" stroke="#FDE68A" stroke-width="2" stroke-linecap="round" />
+  <circle cx="32" cy="24.5" r="2.2" fill="#F59E0B" />
+</svg>

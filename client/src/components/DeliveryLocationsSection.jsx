@@ -104,20 +104,18 @@ export default function DeliveryLocationsSection({ city, onSelectCity }) {
                   key={area.name}
                   type="button"
                   onClick={() => onSelectCity(full)}
-                  className={`p-2.5 rounded-2xl border text-left transition ${
-                    selected
-                      ? 'bg-gradient-to-r from-rose-600 to-red-600 text-white border-rose-600 shadow-sm'
-                      : 'bg-[#FFF7F8] text-[#2D0A14] border-rose-100 hover:border-rose-300'
-                  }`}
+                  className={`p-2.5 rounded-2xl border text-left transition ${selected
+                    ? 'bg-gradient-to-r from-rose-600 to-red-600 text-white border-rose-600 shadow-sm'
+                    : 'bg-[#FFF7F8] text-[#2D0A14] border-rose-100 hover:border-rose-300'
+                    }`}
                 >
                   <div className="flex items-center justify-between gap-1">
                     <span className="text-xs font-bold truncate">{area.name}</span>
                     {selected && <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-pink-100" />}
                   </div>
                   <span
-                    className={`block text-[10px] mt-0.5 ${
-                      selected ? 'text-pink-100' : 'text-gray-500'
-                    }`}
+                    className={`block text-[10px] mt-0.5 ${selected ? 'text-pink-100' : 'text-gray-500'
+                      }`}
                   >
                     {area.eta}
                   </span>

@@ -39,11 +39,10 @@ export default function EventDecorSection({
             <button
               key={f}
               onClick={() => setSelectedEventType(f)}
-              className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${
-                active
-                  ? 'bg-[#3B0A18] text-white'
-                  : 'bg-white text-gray-600 border border-rose-100 hover:text-rose-700'
-              }`}
+              className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${active
+                ? 'bg-[#3B0A18] text-white'
+                : 'bg-white text-gray-600 border border-rose-100 hover:text-rose-700'
+                }`}
             >
               {f === 'All' ? 'All Events' : f}
             </button>
@@ -55,14 +54,35 @@ export default function EventDecorSection({
         {events.map((pkg) => (
           <div
             key={pkg.id}
-            className="bg-white rounded-3xl overflow-hidden border border-rose-100/80 shadow-[0_2px_14px_rgba(190,18,60,0.04)] hover:shadow-[0_14px_34px_rgba(190,18,60,0.1)] transition-all duration-300 flex flex-col"
+            className="group bg-white rounded-3xl overflow-hidden border border-rose-100/80 shadow-[0_2px_14px_rgba(190,18,60,0.04)] hover:shadow-[0_14px_34px_rgba(14,165,233,0.16)] hover:-translate-y-1 transition-all duration-300 flex flex-col"
           >
-            <div className="h-44 overflow-hidden bg-[#FFF7F8]">
+            <div className="relative h-44 overflow-hidden bg-[#FFF7F8]">
               <img
                 src={pkg.image}
                 alt={pkg.title}
-                className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               />
+              <div className="hidden md:flex items-center gap-1.5 absolute right-3 bottom-3 opacity-0 translate-y-1.5 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200">
+                <button
+                  type="button"
+                  onClick={() => onBookEvent(pkg)}
+                  className="px-3 py-1.5 rounded-full bg-white/95 hover:bg-white text-[#2D0A14] text-[10px] font-bold shadow-md transition hover:scale-105"
+                >
+                  Quick Book
+                </button>
+                <a
+                  href={buildWhatsAppLink(
+                    whatsappNumber,
+                    `Hi PhoolVatika Lucknow! ✨ Interested in "${pkg.title}" (${formatINR(pkg.base_price)}).`
+                  )}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="p-1.5 rounded-full bg-[#25D366] text-white shadow-md transition hover:scale-105"
+                  title="Ask on WhatsApp"
+                >
+                  <MessageCircle className="w-3.5 h-3.5 fill-current" />
+                </a>
+              </div>
             </div>
 
             <div className="p-5 flex-1 flex flex-col justify-between">

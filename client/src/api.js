@@ -7,12 +7,21 @@ async function request(path, options = {}) {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(data.error || data.message || `Request failed (${res.status})`);
+    const err = new Error(data.error || data.message || `Request failed (${res.status})`);
+    err.code = data.code;
+    err.status = res.status;
+    throw err;
   }
   return data;
 }
 
 export const api = {
+  checkCustomer: (contact) =>
+    request('/auth/check', { method: 'POST', body: JSON.stringify({ contact }) }),
+  signup: (payload) =>
+    request('/auth/signup', { method: 'POST', body: JSON.stringify(payload) }),
+  login: (payload) =>
+    request('/auth/login', { method: 'POST', body: JSON.stringify(payload) }),
   getConfig: () => request('/config'),
   getProducts: (category = 'All', q = '') => {
     const params = new URLSearchParams();

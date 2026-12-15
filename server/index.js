@@ -37,6 +37,37 @@ function buildWhatsAppUrl(messageText) {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(messageText)}`;
 }
 
+const CUSTOM_BOUQUET_PRICING = {
+  sizes: {
+    compact: { label: 'Compact (8 Stems)', price: 299 },
+    classic: { label: 'Classic (15 Stems)', price: 499 },
+    grand: { label: 'Grand (24 Stems)', price: 799 },
+    royal: { label: 'Royal (36 Stems)', price: 1199 },
+  },
+  flowers: {
+    red_roses: { label: 'Red Roses', price: 0, image: '/images/hero-bouquet.jpg' },
+    pink_roses: { label: 'Pink Roses', price: 40, image: '/images/bouquet-pink-roses.jpg' },
+    white_roses: { label: 'White Roses', price: 40, image: '/images/bouquet-white-roses.jpg' },
+    purple_orchids: { label: 'Purple Orchids', price: 140, image: '/images/bouquet-purple-orchids.jpg' },
+    blush_peonies: { label: 'Blush Peonies', price: 160, image: '/images/bouquet-pastel-peony.jpg' },
+    sunflowers: { label: 'Golden Sunflowers', price: 80, image: '/images/bouquet-sunflower-joy.jpg' },
+    mogra: { label: 'Fragrant Mogra', price: 60, image: '/images/bouquet-mogra-jasmine.jpg' },
+    babys_breath: { label: "Baby's Breath & Eucalyptus", price: 70, image: '/images/bouquet-babys-breath.jpg' },
+  },
+  wraps: {
+    kraft: { label: 'Kraft Artisan Paper', price: 0 },
+    sage: { label: 'Pastel Sage Sheet', price: 30 },
+    silk: { label: 'Blush Silk Wrap', price: 50 },
+    vase: { label: 'Clear Glass Vase', price: 180 },
+    gift_box: { label: 'Emerald Keepsake Box', price: 220 },
+  },
+  addons: {
+    card: { label: 'Greeting Card', price: 25 },
+    chocolates: { label: 'Chocolates (4 pcs)', price: 180 },
+    bento_cake: { label: '350g Bento Cake', price: 349 },
+  },
+};
+
 function calculateDiscount(promoRow, subtotal) {
   if (!promoRow || !promoRow.active) return 0;
   if (subtotal < promoRow.min_order) return 0;
@@ -44,6 +75,42 @@ function calculateDiscount(promoRow, subtotal) {
     return Math.round((subtotal * promoRow.discount_value) / 100);
   }
   return Math.min(subtotal, promoRow.discount_value);
+}
+
+function normalizeContact(raw) {
+  const s = String(raw || '').trim();
+  if (s.includes('@')) return s.toLowerCase();
+  const digits = s.replace(/\D/g, '');
+  if (digits.length === 12 && digits.startsWith('91')) return digits.slice(2);
+  if (digits.length >= 7 && digits.length <= 15 && /^\+?[\d\s\-()]+$/.test(s)) return digits;
+  return s.toLowerCase();
+}
+
+function validateStrongPassword(password) {
+  const pw = String(password || '');
+  if (pw.length < 8) return { valid: false, error: 'Password must be at least 8 characters long.' };
+  if (!/[A-Z]/.test(pw)) return { valid: false, error: 'Password must include at least 1 uppercase letter (A-Z).' };
+  if (!/[a-z]/.test(pw)) return { valid: false, error: 'Password must include at least 1 lowercase letter (a-z).' };
+  if (!/[0-9]/.test(pw)) return { valid: false, error: 'Password must include at least 1 number (0-9).' };
+  if (!/[^A-Za-z0-9]/.test(pw)) {
+    return { valid: false, error: 'Password must include at least 1 special character (e.g. !@#$%).' };
+  }
+  return { valid: true };
+}
+
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(String(password), salt, 64).toString('hex');
+  return `${salt}:${derived}`;
+}
+
+function verifyPassword(password, storedHash) {
+  const [salt, expectedHex] = String(storedHash || '').split(':');
+  if (!salt || !expectedHex) return false;
+  const derived = crypto.scryptSync(String(password), salt, 64);
+  const expected = Buffer.from(expectedHex, 'hex');
+  if (derived.length !== expected.length) return false;
+  return crypto.timingSafeEqual(derived, expected);
 }
 
 app.get('/api/health', (_req, res) => {
@@ -93,6 +160,97 @@ app.get('/api/config', (_req, res) => {
       { id: 'midnight', label: 'Midnight Surprise (11 PM)', eta: '11:00 PM – 11:59 PM', fee: 149, freeAbove: null },
       { id: 'pickup', label: 'Studio Pickup (Gomti Nagar)', eta: 'Ready in 30 Mins', fee: 0, freeAbove: 0 },
     ],
+  });
+});
+
+app.post('/api/auth/check', (req, res) => {
+  const contact = normalizeContact(req.body?.contact);
+  if (!contact || contact.length < 5) {
+    return res.status(400).json({ error: 'Please enter a valid phone number or email.' });
+  }
+  const customer = db.prepare('SELECT customer_code, name, contact FROM customers WHERE contact = ?').get(contact);
+  res.json({
+    exists: Boolean(customer),
+    name: customer ? customer.name : null,
+    contact,
+  });
+});
+
+app.post('/api/auth/signup', (req, res) => {
+  const name = String(req.body?.name || '').trim();
+  const contact = normalizeContact(req.body?.contact);
+  const password = String(req.body?.password || '');
+
+  if (name.length < 2) {
+    return res.status(400).json({ error: 'Please enter your full name.' });
+  }
+  if (!contact || contact.length < 5) {
+    return res.status(400).json({ error: 'Please enter a valid phone number or email.' });
+  }
+
+  const existing = db.prepare('SELECT id, name FROM customers WHERE contact = ?').get(contact);
+  if (existing) {
+    return res.status(409).json({
+      code: 'ACCOUNT_EXISTS',
+      error: 'You are already a registered customer. Please login with your password.',
+    });
+  }
+
+  const pwCheck = validateStrongPassword(password);
+  if (!pwCheck.valid) {
+    return res.status(400).json({ code: 'WEAK_PASSWORD', error: pwCheck.error });
+  }
+
+  const customerCode = generateCode('CUST');
+  const passwordHash = hashPassword(password);
+  db.prepare(
+    'INSERT INTO customers (customer_code, name, contact, password_hash) VALUES (?, ?, ?, ?)'
+  ).run(customerCode, name, contact, passwordHash);
+
+  const created = db.prepare('SELECT customer_code, name, contact, created_at FROM customers WHERE customer_code = ?').get(customerCode);
+  syncToSupabase('customers', { ...created, password_hash: passwordHash }).catch(() => {});
+
+  res.status(201).json({
+    customer: {
+      customer_code: created.customer_code,
+      name: created.name,
+      contact: created.contact,
+    },
+  });
+});
+
+app.post('/api/auth/login', (req, res) => {
+  const contact = normalizeContact(req.body?.contact);
+  const password = String(req.body?.password || '');
+
+  if (!contact || contact.length < 5) {
+    return res.status(400).json({ error: 'Please enter your phone number or email.' });
+  }
+  if (!password) {
+    return res.status(400).json({ error: 'Please enter your password.' });
+  }
+
+  const customer = db.prepare('SELECT customer_code, name, contact, password_hash FROM customers WHERE contact = ?').get(contact);
+  if (!customer) {
+    return res.status(404).json({
+      code: 'ACCOUNT_NOT_FOUND',
+      error: 'No account found with this phone or email. New customers must Sign Up first.',
+    });
+  }
+
+  if (!verifyPassword(password, customer.password_hash)) {
+    return res.status(401).json({
+      code: 'INVALID_PASSWORD',
+      error: 'Incorrect password. Please check and try again.',
+    });
+  }
+
+  res.json({
+    customer: {
+      customer_code: customer.customer_code,
+      name: customer.name,
+      contact: customer.contact,
+    },
   });
 });
 
@@ -285,6 +443,47 @@ app.post('/api/orders', (req, res) => {
         price: unitPrice,
         qty,
         image: pujaItem.image,
+        lineTotal,
+      });
+    } else if (item.item_type === 'custom_bouquet') {
+      const spec = item.custom_spec || {};
+      const sizeObj = CUSTOM_BOUQUET_PRICING.sizes[spec.sizeId] || CUSTOM_BOUQUET_PRICING.sizes.classic;
+      const wrapObj = CUSTOM_BOUQUET_PRICING.wraps[spec.wrapId] || CUSTOM_BOUQUET_PRICING.wraps.kraft;
+      const flowerIds = Array.isArray(spec.flowers)
+        ? spec.flowers.filter((fid) => CUSTOM_BOUQUET_PRICING.flowers[fid])
+        : [];
+      if (flowerIds.length === 0) flowerIds.push('red_roses');
+      const addonIds = Array.isArray(spec.addons)
+        ? spec.addons.filter((aid) => CUSTOM_BOUQUET_PRICING.addons[aid])
+        : [];
+
+      const flowersCost = flowerIds.reduce(
+        (sum, fid) => sum + CUSTOM_BOUQUET_PRICING.flowers[fid].price,
+        0
+      );
+      const addonsCost = addonIds.reduce(
+        (sum, aid) => sum + CUSTOM_BOUQUET_PRICING.addons[aid].price,
+        0
+      );
+      const unitPrice = sizeObj.price + flowersCost + wrapObj.price + addonsCost;
+      const flowerNames = flowerIds.map((fid) => CUSTOM_BOUQUET_PRICING.flowers[fid].label).join(', ');
+      const ribbonLabel = spec.ribbon ? ` · ${String(spec.ribbon).trim()} Ribbon` : '';
+      const addonNames = addonIds.length
+        ? ` + ${addonIds.map((aid) => CUSTOM_BOUQUET_PRICING.addons[aid].label).join(', ')}`
+        : '';
+      const noteText = spec.note && String(spec.note).trim() ? ` [Note: "${String(spec.note).trim()}"]` : '';
+      const displayName = `Custom ${sizeObj.label} (${flowerNames} · ${wrapObj.label}${ribbonLabel}${addonNames})${noteText}`;
+      const primaryImage = CUSTOM_BOUQUET_PRICING.flowers[flowerIds[0]].image;
+      const lineTotal = unitPrice * qty;
+      subtotal += lineTotal;
+      verifiedItems.push({
+        id: 0,
+        item_type: 'custom_bouquet',
+        custom_spec: spec,
+        name: displayName,
+        price: unitPrice,
+        qty,
+        image: primaryImage,
         lineTotal,
       });
     } else {

@@ -93,7 +93,7 @@ export function TrackOrderView({ initialQuery, whatsappNumber }) {
             {results.orders.map((order) => {
               const stepIndex = Math.max(0, ORDER_STEPS.indexOf(order.order_status));
               return (
-                <div key={order.id} className="rounded-2xl border border-gray-200 p-5 space-y-4">
+                <div key={order.id} className="group rounded-2xl border border-gray-200 hover:border-rose-300 hover:shadow-md hover:-translate-y-0.5 transition-all p-5 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700">
@@ -117,9 +117,12 @@ export function TrackOrderView({ initialQuery, whatsappNumber }) {
                         )}
                         target="_blank"
                         rel="noreferrer"
-                        className="p-2 rounded-full bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition"
                       >
                         <MessageCircle className="w-4 h-4 text-[#25D366]" />
+                        <span className="hidden group-hover:inline text-[11px] font-bold">
+                          Chat Update
+                        </span>
                       </a>
                     </div>
                   </div>

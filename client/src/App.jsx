@@ -1,7 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import {
   CheckCircle2,
-  Flower2,
   MessageCircle,
   ShieldCheck,
   Truck,
@@ -9,13 +8,17 @@ import {
   ExternalLink,
   X,
 } from 'lucide-react';
+import BrandLogo from './components/BrandLogo';
 import { api, buildWhatsAppLink } from './api';
 import Navbar from './components/Navbar';
 import HeroBanner from './components/HeroBanner';
 import CatalogSection from './components/CatalogSection';
+import BouquetCustomizer from './components/BouquetCustomizer';
 import MembershipWidget from './components/MembershipWidget';
 import EventDecorSection from './components/EventDecorSection';
 import PetalOverlay from './components/PetalOverlay';
+import OpeningSplash from './components/OpeningSplash';
+import AuthGate from './components/AuthGate';
 import ReviewsSection from './components/ReviewsSection';
 import DeliveryLocationsSection from './components/DeliveryLocationsSection';
 import WhatsAppSection from './components/WhatsAppSection';
@@ -26,9 +29,22 @@ import { TrackOrderView, AdminStudioView } from './components/TrackAndAdmin';
 import WhatsAppWidget from './components/WhatsAppWidget';
 
 export default function App() {
+  const [showIntro, setShowIntro] = useState(true);
+  const [userSession, setUserSession] = useState(() => {
+    try {
+      const saved = localStorage.getItem('phoolvatika_user');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
   const [config, setConfig] = useState({ whatsappNumber: '919876543210', storeName: 'PhoolVatika' });
   const [activeTab, setActiveTab] = useState('home');
-  const [theme, setTheme] = useState(() => localStorage.getItem('phoolvatika_theme') || 'rose');
+  const VALID_THEMES = ['blue', 'rose', 'dark-velvet', 'dark', 'emerald'];
+  const [theme, setTheme] = useState(() => {
+    const saved = localStorage.getItem('phoolvatika_theme');
+    return saved && VALID_THEMES.includes(saved) ? saved : 'blue';
+  });
   const [city, setCity] = useState('Gomti Nagar, Lucknow');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -65,8 +81,13 @@ export default function App() {
     localStorage.setItem('phoolvatika_theme', theme);
   }, [theme]);
 
-  function handleCycleTheme() {
-    setTheme((prev) => (prev === 'rose' ? 'dark' : prev === 'dark' ? 'emerald' : 'rose'));
+  function handleSelectTheme(nextTheme) {
+    setTheme(nextTheme);
+  }
+
+  function handleLogout() {
+    localStorage.removeItem('phoolvatika_user');
+    setUserSession(null);
   }
 
   useEffect(() => {
@@ -157,8 +178,45 @@ export default function App() {
 
   const showSection = (name) => activeTab === 'home' || activeTab === name;
 
+  const introLayer = showIntro ? (
+    <OpeningSplash onFinish={() => setShowIntro(false)} />
+  ) : null;
+
+  if (!userSession) {
+    return (
+      <>
+        {introLayer}
+        <AuthGate onAuthenticated={setUserSession} />
+      </>
+    );
+  }
+
+  if (paymentTarget) {
+    return (
+      <>
+        {introLayer}
+        <PaymentModal
+          target={paymentTarget}
+          onClose={() => setPaymentTarget(null)}
+          onPaymentSuccess={() => {
+            if (paymentTarget?.type === 'order') {
+              setCart([]);
+              setPromo(null);
+            }
+            showToast('Payment verified & booking confirmed!');
+          }}
+          onGoToTrack={(code) => {
+            setTrackCode(code);
+            setActiveTab('track');
+          }}
+        />
+      </>
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col pb-24 lg:pb-0">
+      {introLayer}
       <PetalOverlay />
       <Navbar
         activeTab={activeTab}
@@ -170,7 +228,9 @@ export default function App() {
         city={city}
         setCity={setCity}
         theme={theme}
-        onCycleTheme={handleCycleTheme}
+        onSelectTheme={handleSelectTheme}
+        userSession={userSession}
+        onLogout={handleLogout}
       />
 
       {toast && (
@@ -261,19 +321,27 @@ export default function App() {
 
         {/* 2. Bouquets */}
         {showSection('bouquets') && (
-          <CatalogSection
-            id="bouquets-section"
-            title="Fresh Flower Bouquets"
-            subtitle="Budget-friendly bouquets & combos under ₹1,000"
-            items={bouquets}
-            itemType="product"
-            cart={cart}
-            onAddToCart={handleAddToCart}
-            onUpdateQtyByKey={handleUpdateQtyByKey}
-            whatsappNumber={config.whatsappNumber}
-            isFocused={activeTab === 'bouquets'}
-            onViewOnly={() => setActiveTab('bouquets')}
-          />
+          <>
+            <CatalogSection
+              id="bouquets-section"
+              title="Fresh Flower Bouquets"
+              subtitle="Budget-friendly bouquets & combos under ₹1,000"
+              items={bouquets}
+              itemType="product"
+              cart={cart}
+              onAddToCart={handleAddToCart}
+              onUpdateQtyByKey={handleUpdateQtyByKey}
+              whatsappNumber={config.whatsappNumber}
+              isFocused={activeTab === 'bouquets'}
+              onViewOnly={() => setActiveTab('bouquets')}
+            />
+            <BouquetCustomizer
+              onAddToCart={handleAddToCart}
+              whatsappNumber={config.whatsappNumber}
+              city={city}
+              defaultOpen={activeTab === 'bouquets'}
+            />
+          </>
         )}
 
         {/* 3. Wedding Varmala */}
@@ -408,10 +476,11 @@ export default function App() {
           </div>
 
           <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-rose-200/75">
-            <div className="flex items-center gap-2 text-white font-semibold">
-              <Flower2 className="w-4 h-4 text-pink-300" />
-              <span>PhoolVatika Floral, Puja & Events Studio</span>
-            </div>
+            <BrandLogo
+              size="sm"
+              darkBg
+              subtitle="Floral, Puja & Events Studio"
+            />
             <div className="flex flex-wrap items-center gap-4">
               {config.googleMapsUrl && (
                 <a
@@ -490,22 +559,6 @@ export default function App() {
             code: booking.booking_code,
             url: whatsappUrl,
           });
-        }}
-      />
-
-      <PaymentModal
-        target={paymentTarget}
-        onClose={() => setPaymentTarget(null)}
-        onPaymentSuccess={() => {
-          if (paymentTarget?.type === 'order') {
-            setCart([]);
-            setPromo(null);
-          }
-          showToast('Payment verified & booking confirmed!');
-        }}
-        onGoToTrack={(code) => {
-          setTrackCode(code);
-          setActiveTab('track');
         }}
       />
 

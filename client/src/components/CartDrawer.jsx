@@ -101,6 +101,7 @@ export default function CartDrawer({
           id: i.id,
           item_type: i.item_type || 'product',
           box_size: i.box_size || null,
+          custom_spec: i.custom_spec || null,
           qty: i.qty,
         })),
         promo_code: promo?.code || null,

@@ -74,7 +74,7 @@ export default function MembershipWidget({
   return (
     <>
       {/* Floating Side-Corner Membership Button & Window (Bottom-Left) */}
-      <div className="fixed bottom-24 left-4 lg:bottom-6 lg:left-6 z-40 flex flex-col items-start gap-3">
+      <div className="fixed bottom-24 left-3 sm:left-4 lg:bottom-6 lg:left-6 z-40 flex flex-col items-start gap-3">
         {panelOpen && !selectedPlan && (
           <div className="w-[calc(100vw-2rem)] sm:w-[360px] max-h-[72dvh] overflow-y-auto rounded-3xl bg-white shadow-2xl border border-rose-200 animate-in fade-in slide-in-from-bottom-3">
             <div className="bg-gradient-to-r from-[#3B0A18] to-[#5B0E24] text-white px-5 py-4 flex items-center justify-between sticky top-0 z-10">
@@ -105,17 +105,15 @@ export default function MembershipWidget({
                 return (
                   <div
                     key={plan.id}
-                    className={`rounded-2xl p-4 border transition ${
-                      popular
-                        ? 'bg-gradient-to-br from-[#3B0A18] to-[#5B0E24] text-white border-[#3B0A18] shadow-md'
-                        : 'bg-white text-[#2D0A14] border-rose-100'
-                    }`}
+                    className={`rounded-2xl p-4 border transition ${popular
+                      ? 'bg-gradient-to-br from-[#3B0A18] to-[#5B0E24] text-white border-[#3B0A18] shadow-md'
+                      : 'bg-white text-[#2D0A14] border-rose-100'
+                      }`}
                   >
                     <div className="flex items-center justify-between gap-2 mb-1.5">
                       <span
-                        className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
-                          popular ? 'bg-rose-500 text-white' : 'bg-rose-100 text-rose-800'
-                        }`}
+                        className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${popular ? 'bg-rose-500 text-white' : 'bg-rose-100 text-rose-800'
+                          }`}
                       >
                         {plan.badge}
                       </span>
@@ -136,9 +134,8 @@ export default function MembershipWidget({
                       {plan.includes.slice(0, 2).map((inc, i) => (
                         <li key={i} className="flex items-center gap-1.5 text-[11px] opacity-90">
                           <CheckCircle2
-                            className={`w-3.5 h-3.5 shrink-0 ${
-                              popular ? 'text-pink-300' : 'text-rose-500'
-                            }`}
+                            className={`w-3.5 h-3.5 shrink-0 ${popular ? 'text-pink-300' : 'text-rose-500'
+                              }`}
                           />
                           <span>{inc}</span>
                         </li>
@@ -168,14 +165,14 @@ export default function MembershipWidget({
           className="group relative flex items-center gap-2 bg-gradient-to-r from-[#3B0A18] via-rose-700 to-red-600 hover:from-rose-600 hover:to-red-700 text-white font-bold px-3 sm:px-4 py-2.5 sm:py-3.5 rounded-full shadow-xl shadow-rose-950/30 border border-pink-300/30 transition-all hover:scale-105 active:scale-95"
           aria-label="Puja Flower Membership"
         >
-          <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 text-[#3B0A18] flex items-center justify-center shadow-inner">
+          <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 text-slate-950 flex items-center justify-center shadow-inner">
             <Crown className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </span>
           <span className="text-xs sm:text-sm whitespace-nowrap">
             <span className="sm:hidden">Pass</span>
             <span className="hidden sm:inline">Monthly Pass</span>
           </span>
-          <span className="px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-300 text-[#3B0A18] text-[9px] sm:text-[10px] font-extrabold">
+          <span className="px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[9px] sm:text-[10px] font-extrabold">
             3d FREE
           </span>
         </button>

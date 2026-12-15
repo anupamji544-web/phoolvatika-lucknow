@@ -83,7 +83,7 @@ function seedDatabase() {
         'Luxury',
         'Twenty-four long-stemmed crimson roses arranged in a keepsake emerald-and-gold gift box.',
         '24 Long-Stem Roses • Keepsake Box • Floral Mist',
-        '/images/hero-bouquet.jpg',
+        '/images/bouquet-midnight-rose-box.jpg',
         0,
         1,
       ],
@@ -128,7 +128,7 @@ function seedDatabase() {
         'Wedding Varmala',
         'Twin hand-woven luxury wedding varmala (jaimala) garlands crafted with fresh crimson rose petals, golden moti pearls, and silk tassels.',
         'Set of 2 Varmalas • Crimson Roses • Pearl Borders',
-        '/images/varmala-orchid-ivory.jpg',
+        '/images/varmala-rose-pearl.jpg',
         1,
         1,
       ],
@@ -158,7 +158,7 @@ function seedDatabase() {
         'Luxury Couture',
         'Designer wedding varmala pair featuring imported Thai orchids, ivory rose petals, golden beads, and velvet-lined comfort straps.',
         'Set of 2 Varmalas • Thai Orchids • Designer Moti Work',
-        '/images/varmala-rose-pearl.jpg',
+        '/images/varmala-orchid-ivory.jpg',
         1,
         1,
       ],
@@ -228,7 +228,7 @@ function seedDatabase() {
         'Starts 250g',
         'Cool fragrant white Mogra jasmine buds & strands ideal for Vishnu, Krishna & Shiv worship.',
         'Fresh Mogra Buds • 250g / 500g / 1kg',
-        '/images/varmala-mogra-lotus.jpg',
+        '/images/puja-mogra-buds.jpg',
       ],
       [
         'gudhal-hibiscus-daily',
@@ -262,7 +262,7 @@ function seedDatabase() {
         'Starts 250g',
         'Sacred pink Kamal (Indian Lotus) blooms ideal for Maa Lakshmi, Friday & festive pujas.',
         'Fresh Pink Kamal Blooms • 250g / 500g / 1kg',
-        '/images/puja-shiv-lotus.jpg',
+        '/images/puja-kamal-lotus.jpg',
       ],
       [
         'belpatra-tulsi-durva-daily',
@@ -296,7 +296,7 @@ function seedDatabase() {
         'Morning Fresh',
         'Fresh hand-plucked orange & yellow marigold (genda), red rose petals, and sacred tulsi leaves packed for daily home worship.',
         'Genda Mala • Loose Marigold • Rose Petals • Tulsi',
-        '/images/puja-genda-rose.jpg',
+        '/images/box-daily-mandir-genda.jpg',
       ],
       [
         'shiv-puja-belpatra-lotus-box',
@@ -330,7 +330,7 @@ function seedDatabase() {
         'Mangalwar / Shukrawar',
         'Vibrant red Gudhal (hibiscus) blooms, fresh green Durva grass, marigold flowers, and rose petals curated for Devi & Ganesh puja.',
         'Red Hibiscus • Durva Grass • Marigold & Rose',
-        '/images/puja-gudhal.jpg',
+        '/images/box-devi-ganesh-durva.jpg',
       ],
       [
         'katha-hawan-festival-flower-box',
@@ -360,7 +360,7 @@ function seedDatabase() {
         'Complete Kit',
         'All-in-one puja box containing Bhimseni Kapoor, Loban Dhoop, Sandal Agarbatti, Roli, Haldi, Akshat, Kalawa Moli, Gangajal & Mishri.',
         '14 Essential Samagri Items • Pure Camphor & Dhoop',
-        '/images/puja-chandan-gangajal.jpg',
+        '/images/puja-samagri-dhoop.jpg',
       ],
       [
         'pure-desi-ghee-diya-pack',
@@ -399,7 +399,7 @@ function seedDatabase() {
         'Daily Use',
         'Sacred Haridwar Gangajal, Ashtagandha Chandan paste, pure rose water (gulab jal), and natural Mogra incense sticks.',
         'Gangajal • Chandan • Gulab Jal • Mogra Incense',
-        '/images/puja-samagri-dhoop.jpg',
+        '/images/puja-chandan-gangajal.jpg',
       ],
       [
         'hawan-samagri-aam-lakdi-pack',
@@ -412,7 +412,7 @@ function seedDatabase() {
         'Hawan Essential',
         'Pure herbal Hawan Samagri (500g) with dried Mango wood (Aam Lakdi), pure cow ghee pouch, jau, til & Bhimseni camphor.',
         '500g Herbal Hawan Samagri • Aam Lakdi • Til & Jau',
-        '/images/puja-kalash-hawan.jpg',
+        '/images/samagri-hawan-aam-lakdi.jpg',
       ],
       [
         'roli-haldi-kumkum-kalawa-box',
@@ -425,7 +425,7 @@ function seedDatabase() {
         'Daily Mandir',
         'Freshly packed Roli, Haldi, Sindoor, Abir-Gulal, Akshat rice, sacred red-yellow Moli Kalawa & Janeu threads.',
         'Roli • Haldi • Kumkum • Akshat • Kalawa & Janeu',
-        '/images/puja-chandan-gangajal.jpg',
+        '/images/samagri-roli-haldi-kalawa.jpg',
       ],
       [
         'nariyal-supari-panchmeva-set',
@@ -438,7 +438,7 @@ function seedDatabase() {
         'Katha & Kalash',
         'Whole Jatadhar Puja Nariyal (coconut), Betel nuts (Supari), Laung, Elaichi, Mishri, Batasha & Panchmeva prasad pack.',
         'Puja Nariyal • Supari • Laung-Elaichi • Panchmeva',
-        '/images/puja-kalash-hawan.jpg',
+        '/images/samagri-nariyal-panchmeva.jpg',
       ],
       [
         'bhimseni-kapoor-loban-dhoop',
@@ -451,7 +451,7 @@ function seedDatabase() {
         'Pure Aarti',
         '100% pure crystal Bhimseni Camphor (Kapoor) paired with natural Loban & Guggal sambrani dhoop cups.',
         'Crystal Bhimseni Kapoor • 24 Loban Dhoop Cups',
-        '/images/puja-samagri-dhoop.jpg',
+        '/images/samagri-kapoor-loban.jpg',
       ],
     ];
 
@@ -546,7 +546,7 @@ function seedDatabase() {
           'Complimentary 24-rose hand bouquet included',
         ]),
         JSON.stringify(['Crimson & Candlelight', 'Blush & Pearl White', 'Emerald & Gold']),
-        '/images/event-corporate-floral.jpg',
+        '/images/event-candlelight-proposal.jpg',
         5.0,
         82,
         0,
@@ -566,7 +566,7 @@ function seedDatabase() {
           'On-site floral stylist through event start',
         ]),
         JSON.stringify(['Emerald & White', 'Monochrome Orchid', 'Warm Amber & Sage']),
-        '/images/event-wedding-mandap.jpg',
+        '/images/event-corporate-floral.jpg',
         4.8,
         31,
         0,
@@ -586,7 +586,7 @@ function seedDatabase() {
           'Fresh flower crowns & mini wrist corsages',
         ]),
         JSON.stringify(['Peach & Mint', 'Sky Blue & Cloud White', 'Berry & Cream']),
-        '/images/event-birthday-decor.jpg',
+        '/images/event-kids-garden.jpg',
         4.9,
         46,
         0,
@@ -624,7 +624,7 @@ function seedDatabase() {
           '2 acrylic cake & gift plinths',
         ]),
         JSON.stringify(['Pastel Pink & Lavender', 'Sage & Champagne', 'Blue & Silver']),
-        '/images/event-birthday-decor.jpg',
+        '/images/event-balloon-ring.jpg',
         5.0,
         87,
         1,
@@ -665,6 +665,130 @@ function seedDatabase() {
     insertPromo.run('BLOOM15', 'Today Special! 15% OFF on fresh bouquets & gifts', 'percent', 15, 299);
     insertPromo.run('FIRST150', 'Flat ₹150 OFF on orders above ₹599', 'flat', 150, 599);
     insertPromo.run('WEDDING10', '10% OFF on wedding & party floral combos', 'percent', 10, 799);
+  }
+
+  // Ensure existing databases stay synced with unique, name-matched images
+  const imageUpdates = {
+    products: {
+      'midnight-romance-36': '/images/bouquet-midnight-rose-box.jpg',
+      'royal-rose-pearl-varmala': '/images/varmala-rose-pearl.jpg',
+      'signature-orchid-ivory-varmala': '/images/varmala-orchid-ivory.jpg',
+    },
+    puja_items: {
+      'mogra-chameli-jasmine': '/images/puja-mogra-buds.jpg',
+      'kamal-pink-lotus-daily': '/images/puja-kamal-lotus.jpg',
+      'daily-mandir-genda-rose-box': '/images/box-daily-mandir-genda.jpg',
+      'devi-ganesh-gudhal-durva-box': '/images/box-devi-ganesh-durva.jpg',
+      'sampurna-puja-samagri-kit': '/images/puja-samagri-dhoop.jpg',
+      'panchamrit-chandan-daily-pack': '/images/puja-chandan-gangajal.jpg',
+      'hawan-samagri-aam-lakdi-pack': '/images/samagri-hawan-aam-lakdi.jpg',
+      'roli-haldi-kumkum-kalawa-box': '/images/samagri-roli-haldi-kalawa.jpg',
+      'nariyal-supari-panchmeva-set': '/images/samagri-nariyal-panchmeva.jpg',
+      'bhimseni-kapoor-loban-dhoop': '/images/samagri-kapoor-loban.jpg',
+    },
+    event_packages: {
+      'candlelight-anniversary-arch': '/images/event-candlelight-proposal.jpg',
+      'corporate-gala-botanical': '/images/event-corporate-floral.jpg',
+      'kids-milestone-garden': '/images/event-kids-garden.jpg',
+      'organic-balloon-ring-arch': '/images/event-balloon-ring.jpg',
+    },
+  };
+
+  for (const [table, slugMap] of Object.entries(imageUpdates)) {
+    const stmt = db.prepare(`UPDATE ${table} SET image = ? WHERE slug = ?`);
+    for (const [slug, imgPath] of Object.entries(slugMap)) {
+      stmt.run(imgPath, slug);
+    }
+  }
+
+  // Ensure the 8 signature bouquet flowers each have their own ready-to-order bouquet
+  const insertExtraBouquet = db.prepare(`
+    INSERT OR IGNORE INTO products (
+      slug, name, category, price, original_price, rating, reviews_count,
+      badge, description, stems_info, image, is_featured, in_stock
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+
+  const extraBouquets = [
+    [
+      'blush-pink-rose-bouquet',
+      'Blush Pink Rose Bouquet',
+      'Fresh Bouquets',
+      449,
+      599,
+      4.9,
+      154,
+      'Bestseller',
+      'Soft pastel pink roses hand-tied with fresh eucalyptus leaves in Korean pink wrap and satin bow.',
+      '12 Pink Roses • Eucalyptus • Pastel Pink Wrap',
+      '/images/bouquet-pink-roses.jpg',
+      1,
+      1,
+    ],
+    [
+      'pure-white-rose-bouquet',
+      'Pure White Rose Bouquet',
+      'Luxury Roses',
+      479,
+      629,
+      4.9,
+      118,
+      'Elegant',
+      'Luminous snow-white roses arranged with ruscus greens in crisp pearl-white wrap and satin ribbon.',
+      '12 White Roses • Ruscus Greens • Pearl White Wrap',
+      '/images/bouquet-white-roses.jpg',
+      1,
+      1,
+    ],
+    [
+      'royal-purple-orchid-bouquet',
+      'Royal Purple Orchid Bouquet',
+      'Fresh Bouquets',
+      649,
+      799,
+      5.0,
+      98,
+      'Premium',
+      'Lush exotic purple Thai orchids styled with green eucalyptus in slate-navy & silver wrap.',
+      '10 Purple Orchids • Eucalyptus • Designer Wrap',
+      '/images/bouquet-purple-orchids.jpg',
+      1,
+      1,
+    ],
+    [
+      'fragrant-mogra-floral-bouquet',
+      'Fragrant Mogra & Rose Bouquet',
+      'Fresh Bouquets',
+      399,
+      529,
+      4.9,
+      132,
+      'Aromatic',
+      'Sweet fragrant Indian Mogra jasmine buds blended with soft white tea roses and garden mint foliage.',
+      'Fresh Mogra Strands • White Tea Roses • Craft Wrap',
+      '/images/bouquet-mogra-jasmine.jpg',
+      0,
+      1,
+    ],
+    [
+      'cloud-babys-breath-bouquet',
+      "Cloud Baby's Breath Bouquet",
+      'Fresh Bouquets',
+      429,
+      549,
+      4.9,
+      176,
+      'Trending',
+      "Dreamy voluminous white Gypsophila (Baby's Breath) blooms wrapped in soft sky-blue matte Korean paper.",
+      "Voluminous White Baby's Breath • Sky-Blue Wrap",
+      '/images/bouquet-babys-breath.jpg',
+      1,
+      1,
+    ],
+  ];
+
+  for (const b of extraBouquets) {
+    insertExtraBouquet.run(...b);
   }
 }
 

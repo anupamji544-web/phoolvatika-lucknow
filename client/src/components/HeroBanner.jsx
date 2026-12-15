@@ -1,9 +1,11 @@
-import { MapPin, Tag, ArrowRight, Flower2 } from 'lucide-react';
+import { MapPin, Tag, ArrowRight, Flower2, Sparkles } from 'lucide-react';
+import TiltGlassCard from './TiltGlassCard';
+import { BrandMark } from './BrandLogo';
 
 export default function HeroBanner({ onApplyPromo, onJumpToSection }) {
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-4">
-      <div className="relative overflow-hidden bg-white rounded-[2rem] p-6 sm:p-8 border border-rose-100 shadow-[0_6px_28px_rgba(190,18,60,0.06)] flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <div className="relative overflow-hidden bg-white rounded-[2rem] p-6 sm:p-8 lg:p-10 border border-rose-100 shadow-[0_6px_28px_rgba(14,165,233,0.08)] flex flex-col lg:flex-row lg:items-center justify-between gap-8">
         {/* Subtle Decorative Floral Corner SVG */}
         <svg
           viewBox="0 0 200 200"
@@ -20,20 +22,20 @@ export default function HeroBanner({ onApplyPromo, onJumpToSection }) {
             Lucknow Only · 6 AM Puja & Express Delivery
           </div>
 
-          <h1 className="font-serif-display text-3xl sm:text-4xl font-bold text-[#2D0A14] mt-3 leading-tight">
+          <h1 className="font-serif-display text-3xl sm:text-4xl lg:text-[2.6rem] font-bold text-[#2D0A14] mt-3 leading-tight">
             Fresh Flowers, Bouquets, Varmala &{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-rose-500 to-red-600 italic font-semibold">
               Puja Essentials.
             </span>
           </h1>
 
-          <p className="mt-2.5 text-sm text-gray-600">
-            Cleanly organized sections — daily flowers from 250g, bouquets under ₹1,000, luxury
+          <p className="mt-2.5 text-sm text-gray-600 max-w-xl">
+            Cleanly organized sections — daily flowers from 250g, custom bouquets under ₹1,000, luxury
             wedding varmalas, puja boxes, and pooja samagri.
           </p>
 
           {/* Floral Visual Strip */}
-          <div className="mt-4 flex items-center gap-3">
+          <div className="mt-4 flex flex-wrap items-center gap-3">
             <div className="flex -space-x-2.5">
               <img
                 src="/images/hero-bouquet.jpg"
@@ -61,38 +63,72 @@ export default function HeroBanner({ onApplyPromo, onJumpToSection }) {
               Handpicked fresh every morning in Lucknow
             </span>
           </div>
+
+          {/* Editorial Split CTA Buttons */}
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={onApplyPromo}
+              className="group inline-flex items-stretch rounded-xl overflow-hidden border border-rose-200 bg-[#3B0A18] text-white shadow-md hover:shadow-lg transition-all hover:-translate-y-0.5"
+            >
+              <span className="px-4 py-2.5 text-xs font-bold tracking-wider uppercase flex items-center gap-1.5">
+                <Tag className="w-3.5 h-3.5 text-amber-300" />
+                Unlock 15% Off · PHOOL15
+              </span>
+              <span className="px-3 bg-white/15 border-l border-white/20 flex items-center justify-center group-hover:bg-white/25 transition-colors">
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onJumpToSection('single')}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-[#2D0A14] text-xs font-bold border border-rose-200 transition"
+            >
+              Explore Daily Flowers
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
 
-        {/* Clean Compact Promo Pill Card */}
-        <div className="relative z-10 shrink-0 bg-gradient-to-br from-[#3B0A18] to-[#5B0E24] text-white rounded-3xl p-5 sm:min-w-[290px] flex flex-col justify-between shadow-lg shadow-rose-950/15">
-          <div className="flex items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-1 text-xs font-bold text-pink-200">
-              <Tag className="w-3.5 h-3.5" />
-              Today Special · PHOOL15
-            </span>
-            <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-rose-500 text-white">
-              15% OFF
-            </span>
-          </div>
-          <p className="text-xs text-rose-100 mt-2">
-            Free Lucknow delivery on orders ₹499+
-          </p>
-          <div className="mt-3.5 flex items-center gap-2">
-            <button
-              onClick={onApplyPromo}
-              className="flex-1 py-2.5 px-4 rounded-full bg-gradient-to-r from-pink-500 to-red-500 hover:from-pink-400 hover:to-red-400 text-white text-xs font-bold transition"
-            >
-              Claim 15% Off
-            </button>
-            <button
-              onClick={() => onJumpToSection('single')}
-              className="p-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white transition"
-              title="Jump to Daily Flowers"
-              aria-label="Jump to Daily Flowers"
-            >
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
+        {/* Interactive 3D Frosted Glass Card + Morphing Gradient Orb */}
+        <div className="relative z-10 shrink-0 w-full sm:w-[340px] mx-auto lg:mx-0">
+          <TiltGlassCard
+            onClick={onApplyPromo}
+            className="p-5 sm:p-6 text-white min-h-[195px] flex flex-col justify-between"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <BrandMark className="w-8 h-8" />
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-200 block">
+                    Privilege Pass
+                  </span>
+                  <span className="text-xs font-bold tracking-wider text-white">PHOOLVATIKA</span>
+                </div>
+              </div>
+              <span className="inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white">
+                <Sparkles className="w-3 h-3 text-amber-300" />
+                15% OFF
+              </span>
+            </div>
+
+            <div className="my-4">
+              <p className="font-mono text-sm sm:text-base font-bold tracking-[0.22em] text-white/95">
+                PHOOL 15 • LKO • 06AM
+              </p>
+              <p className="text-[11px] text-white/75 mt-1">
+                Free Lucknow morning delivery on orders ₹499+
+              </p>
+            </div>
+
+            <div className="flex items-center justify-between pt-2 border-t border-white/20 text-[11px] font-bold">
+              <span className="text-amber-200">Move cursor for 3D glass tilt</span>
+              <span className="inline-flex items-center gap-1 text-white">
+                Claim Now <ArrowRight className="w-3.5 h-3.5" />
+              </span>
+            </div>
+          </TiltGlassCard>
         </div>
       </div>
     </section>
