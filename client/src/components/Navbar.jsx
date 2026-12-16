@@ -90,9 +90,12 @@ export default function Navbar({
   }, [themeOpen]);
 
   const currentTheme = THEME_OPTIONS.find((t) => t.id === theme) || THEME_OPTIONS[0];
-  const goHome = () => {
-    setActiveTab('home');
+  const selectTab = (tabId) => {
+    setActiveTab(tabId);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  const goHome = () => {
+    selectTab('home');
   };
   const sectionTabs = [
     { id: 'single', label: 'Daily Flowers', shortLabel: 'Daily', hint: '250g+ · 6 AM Fresh', icon: Leaf },
@@ -112,7 +115,7 @@ export default function Navbar({
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <button
               onClick={goHome}
-              className="group shrink-0"
+              className="group shrink-0 cursor-pointer"
               title="Go to Home Page"
             >
               <BrandLogo size="md" subtitle="Lucknow Only" />
@@ -161,7 +164,7 @@ export default function Navbar({
             <button
               type="button"
               onClick={goHome}
-              className={`flex items-center gap-1.5 px-2 sm:px-2.5 xl:px-3 py-1.5 sm:py-2 rounded-full border text-xs font-semibold transition shadow-2xs ${
+              className={`flex items-center gap-1.5 px-2 sm:px-2.5 xl:px-3 py-1.5 sm:py-2 rounded-full border text-xs font-semibold transition shadow-2xs cursor-pointer ${
                 activeTab === 'home'
                   ? 'bg-rose-600 text-white border-rose-600'
                   : 'bg-white text-gray-700 border-rose-100 hover:text-rose-600'
@@ -177,7 +180,7 @@ export default function Navbar({
               <button
                 type="button"
                 onClick={() => setThemeOpen((prev) => !prev)}
-                className="flex items-center gap-1.5 px-2 sm:px-2.5 xl:px-3 py-1.5 sm:py-2 rounded-full bg-white text-[#2D0A14] border border-rose-100 hover:text-rose-600 transition text-xs font-semibold shadow-2xs"
+                className="flex items-center gap-1.5 px-2 sm:px-2.5 xl:px-3 py-1.5 sm:py-2 rounded-full bg-white text-[#2D0A14] border border-rose-100 hover:text-rose-600 transition text-xs font-semibold shadow-2xs cursor-pointer"
                 title={`Site Theme (${currentTheme.name}) — choose from 5 colors`}
                 aria-label="Choose Site Theme"
               >
@@ -237,8 +240,9 @@ export default function Navbar({
             </div>
 
             <button
-              onClick={() => setActiveTab('track')}
-              className={`flex items-center gap-1.5 px-2 sm:px-2.5 xl:px-3 py-1.5 sm:py-2 rounded-full border text-xs font-semibold transition shadow-2xs ${activeTab === 'track'
+              type="button"
+              onClick={() => selectTab('track')}
+              className={`flex items-center gap-1.5 px-2 sm:px-2.5 xl:px-3 py-1.5 sm:py-2 rounded-full border text-xs font-semibold transition shadow-2xs cursor-pointer ${activeTab === 'track'
                 ? 'bg-rose-600 text-white border-rose-600'
                 : 'bg-white text-gray-700 border-rose-100 hover:text-rose-600'
                 }`}
@@ -250,8 +254,9 @@ export default function Navbar({
             </button>
 
             <button
-              onClick={() => setActiveTab('admin')}
-              className={`flex items-center gap-1.5 px-2 sm:px-2.5 xl:px-3 py-1.5 sm:py-2 rounded-full border text-xs font-semibold transition shadow-2xs ${activeTab === 'admin'
+              type="button"
+              onClick={() => selectTab('admin')}
+              className={`flex items-center gap-1.5 px-2 sm:px-2.5 xl:px-3 py-1.5 sm:py-2 rounded-full border text-xs font-semibold transition shadow-2xs cursor-pointer ${activeTab === 'admin'
                 ? 'bg-rose-600 text-white border-rose-600'
                 : 'bg-white text-gray-700 border-rose-100 hover:text-rose-600'
                 }`}
@@ -264,8 +269,9 @@ export default function Navbar({
 
             {userSession && (
               <button
+                type="button"
                 onClick={onLogout}
-                className="flex items-center gap-1.5 px-2 sm:px-2.5 xl:px-3 py-1.5 sm:py-2 rounded-full bg-white text-[#2D0A14] border border-rose-100 hover:text-rose-600 transition text-xs font-semibold shadow-2xs"
+                className="flex items-center gap-1.5 px-2 sm:px-2.5 xl:px-3 py-1.5 sm:py-2 rounded-full bg-white text-[#2D0A14] border border-rose-100 hover:text-rose-600 transition text-xs font-semibold shadow-2xs cursor-pointer"
                 title={userSession.type === 'member' ? `Signed in as ${userSession.name} — click to logout` : 'Browsing as Guest — click to Login / Sign Up'}
                 aria-label={userSession.type === 'member' ? 'Logout' : 'Login or Sign Up'}
               >
@@ -303,7 +309,8 @@ export default function Navbar({
             <button
               type="button"
               onClick={goHome}
-              className={`w-full relative group flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold whitespace-nowrap transition-all hover:-translate-y-0.5 after:content-[''] after:absolute after:bottom-1 after:inset-x-4 after:h-[2px] after:rounded-full after:bg-amber-400 after:scale-x-0 after:origin-left group-hover:after:scale-x-100 after:transition-transform after:duration-300 ${
+              data-cursor="All Sections"
+              className={`w-full relative group flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold whitespace-nowrap cursor-pointer transition-all after:content-[''] after:absolute after:bottom-1 after:inset-x-4 after:h-[2px] after:rounded-full after:bg-amber-400 after:scale-x-0 after:origin-left group-hover:after:scale-x-100 after:transition-transform after:duration-300 ${
                 activeTab === 'home'
                   ? 'bg-gradient-to-r from-rose-600 to-red-600 text-white shadow-sm'
                   : 'text-gray-700 hover:text-rose-700 hover:bg-rose-50/80'
@@ -311,9 +318,6 @@ export default function Navbar({
             >
               <Home className="w-4 h-4 shrink-0 group-hover:scale-110 transition-transform" />
               <span>Home</span>
-              <span className="pointer-events-none absolute -bottom-8 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-full bg-[#3B0A18] text-white text-[10px] font-semibold shadow-lg whitespace-nowrap opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 z-40">
-                All Sections
-              </span>
             </button>
             {sectionTabs.map((item) => {
               const Icon = item.icon;
@@ -321,17 +325,16 @@ export default function Navbar({
               return (
                 <button
                   key={item.id}
-                  onClick={() => setActiveTab(active ? 'home' : item.id)}
-                  className={`w-full relative group flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold whitespace-nowrap transition-all hover:-translate-y-0.5 after:content-[''] after:absolute after:bottom-1 after:inset-x-4 after:h-[2px] after:rounded-full after:bg-amber-400 after:scale-x-0 after:origin-left group-hover:after:scale-x-100 after:transition-transform after:duration-300 ${active
+                  type="button"
+                  data-cursor={item.hint}
+                  onClick={() => selectTab(active ? 'home' : item.id)}
+                  className={`w-full relative group flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold whitespace-nowrap cursor-pointer transition-all after:content-[''] after:absolute after:bottom-1 after:inset-x-4 after:h-[2px] after:rounded-full after:bg-amber-400 after:scale-x-0 after:origin-left group-hover:after:scale-x-100 after:transition-transform after:duration-300 ${active
                     ? 'bg-gradient-to-r from-rose-600 to-red-600 text-white shadow-sm'
                     : 'text-gray-700 hover:text-rose-700 hover:bg-rose-50/80'
                     }`}
                 >
                   <Icon className="w-4 h-4 shrink-0 group-hover:scale-110 transition-transform" />
                   <span>{item.label}</span>
-                  <span className="pointer-events-none absolute -bottom-8 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-full bg-[#3B0A18] text-white text-[10px] font-semibold shadow-lg whitespace-nowrap opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 z-40">
-                    {item.hint}
-                  </span>
                 </button>
               );
             })}
@@ -383,8 +386,9 @@ export default function Navbar({
             return (
               <button
                 key={item.id}
-                onClick={() => setActiveTab(active ? 'home' : item.id)}
-                className={`flex flex-col items-center justify-center gap-1 py-2 rounded-xl transition ${active ? 'text-white bg-rose-500 shadow-xs' : 'hover:text-white'
+                type="button"
+                onClick={() => selectTab(active ? 'home' : item.id)}
+                className={`flex flex-col items-center justify-center gap-1 py-2 rounded-xl cursor-pointer transition ${active ? 'text-white bg-rose-500 shadow-xs' : 'hover:text-white'
                   }`}
               >
                 <Icon className="w-4 h-4" />

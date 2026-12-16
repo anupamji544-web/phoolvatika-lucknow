@@ -49,6 +49,13 @@ html[data-theme='emerald'] {
     transition: background-color 0.2s ease-out, color 0.25s ease;
   }
 
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  a[href],
+  select {
+    cursor: pointer;
+  }
+
   .font-serif-display {
     font-family: 'Playfair Display', Georgia, serif;
   }
@@ -962,15 +969,26 @@ html[data-theme='emerald'] .to-\[\#5B0E24\] {
   transform: translateX(125%) skewX(-18deg);
 }
 
-/* Hide redundant OS arrow when precision Combined Floral Cursor is active on desktop */
-html.pv-has-floral-cursor,
-html.pv-has-floral-cursor * {
-  cursor: none !important;
+@keyframes pvCursorSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
-html.pv-has-floral-cursor input,
-html.pv-has-floral-cursor textarea,
-html.pv-has-floral-cursor select,
-html.pv-has-floral-cursor [contenteditable='true'] {
-  cursor: text !important;
+.pv-cursor-orbit {
+  animation: pvCursorSpin 10s linear infinite;
+}
+
+.pv-cursor-orbit-reverse {
+  animation: pvCursorSpin 14s linear infinite reverse;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-cursor-orbit,
+  .pv-cursor-orbit-reverse {
+    animation: none !important;
+  }
 }
