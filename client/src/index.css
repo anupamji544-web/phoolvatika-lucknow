@@ -867,3 +867,41 @@ html[data-theme='emerald'] .to-\[\#5B0E24\] {
 ::-webkit-scrollbar-thumb:hover {
   background: #0284C7;
 }
+
+@keyframes pvMarquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes pvFlowDash {
+  0% {
+    stroke-dashoffset: 36;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.pv-marquee {
+  width: max-content;
+  animation: pvMarquee 26s linear infinite;
+}
+
+.pv-marquee:hover {
+  animation-play-state: paused;
+}
+
+.pv-flow-dash {
+  animation: pvFlowDash 1.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-marquee,
+  .pv-flow-dash {
+    animation: none;
+  }
+}

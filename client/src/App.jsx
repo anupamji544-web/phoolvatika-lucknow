@@ -18,6 +18,7 @@ import MembershipWidget from './components/MembershipWidget';
 import EventDecorSection from './components/EventDecorSection';
 import PetalOverlay from './components/PetalOverlay';
 import ScrollColorEngine from './components/ScrollColorEngine';
+import FloralEffectsStudio from './components/FloralEffectsStudio';
 import OpeningSplash from './components/OpeningSplash';
 import AuthGate from './components/AuthGate';
 import ReviewsSection from './components/ReviewsSection';
@@ -427,7 +428,19 @@ export default function App() {
 
         {/* 9. Dedicated WhatsApp Section */}
         {activeTab === 'home' && (
-          <WhatsAppSection whatsappNumber={config.whatsappNumber} city={city} />
+          <>
+            <WhatsAppSection whatsappNumber={config.whatsappNumber} city={city} />
+            <FloralEffectsStudio
+              onJumpToSection={(tab) => {
+                setActiveTab(tab);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              whatsappUrl={buildWhatsAppLink(
+                config.whatsappNumber,
+                'Hi PhoolVatika Lucknow! 🌸 I want to book flowers or event decor.'
+              )}
+            />
+          </>
         )}
 
         {activeTab === 'track' && (
