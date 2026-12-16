@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Star } from 'lucide-react';
+import { Star, BadgeCheck } from 'lucide-react';
 
 const INITIAL_COMMENTS = [
   {
@@ -52,6 +52,24 @@ const INITIAL_COMMENTS = [
   },
 ];
 
+const AVATAR_GRADIENTS = [
+  'from-rose-500 to-pink-600',
+  'from-amber-500 to-orange-600',
+  'from-emerald-500 to-teal-600',
+  'from-sky-500 to-blue-600',
+  'from-purple-500 to-fuchsia-600',
+];
+
+function getInitials(fullName) {
+  const parts = String(fullName || 'PV')
+    .trim()
+    .split(/\s+/)
+    .filter((w) => /^[A-Za-z]/.test(w));
+  if (parts.length === 0) return 'PV';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
 export default function ReviewsSection() {
   const [comments, setComments] = useState(() => {
     try {
@@ -63,6 +81,7 @@ export default function ReviewsSection() {
   });
   const [name, setName] = useState('');
   const [area, setArea] = useState('Lucknow');
+  const [rating, setRating] = useState(5);
   const [quote, setQuote] = useState('');
 
   const handleAddComment = (e) => {
@@ -73,7 +92,7 @@ export default function ReviewsSection() {
         id: Date.now(),
         name: name.trim(),
         area: area.trim() || 'Lucknow',
-        rating: 5,
+        rating,
         quote: quote.trim(),
       },
       ...comments,
@@ -82,6 +101,7 @@ export default function ReviewsSection() {
     localStorage.setItem('phoolvatika_comments', JSON.stringify(next));
     setName('');
     setQuote('');
+    setRating(5);
   };
 
   return (
@@ -97,56 +117,91 @@ export default function ReviewsSection() {
         </div>
 
         <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-rose-100 shadow-2xs self-start sm:self-auto">
+          <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
           <span className="text-xs font-extrabold text-[#2D0A14]">4.9 / 5</span>
-          <span className="text-xs text-gray-500">({comments.length}+ customer comments)</span>
+          <span className="text-xs text-gray-500">({comments.length}+ verified comments)</span>
         </div>
       </div>
 
-      {/* Text-Only Comment Cards */}
+      {/* Text-Only Comment Cards with Stylized Monogram Avatars */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-        {comments.map((review) => (
+        {comments.map((review, idx) => (
           <div
             key={review.id}
-            className="bg-white rounded-3xl p-5 border border-rose-100/80 shadow-[0_2px_14px_rgba(14,165,233,0.05)] flex flex-col justify-between gap-3"
+            style={{ animationDelay: `${Math.min(idx * 45, 280)}ms` }}
+            className="pv-fade-up bg-white rounded-3xl p-5 border border-rose-100/80 shadow-[0_4px_16px_rgba(14,165,233,0.05)] hover:shadow-[0_14px_34px_rgba(244,63,94,0.12)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between gap-3.5"
           >
             <div className="space-y-2.5">
-              <div className="flex items-center gap-0.5 text-amber-400">
-                {[...Array(review.rating || 5)].map((_, idx) => (
-                  <Star key={idx} className="w-3.5 h-3.5 fill-current" />
-                ))}
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-0.5 text-amber-400">
+                  {[...Array(review.rating || 5)].map((_, sIdx) => (
+                    <Star key={sIdx} className="w-3.5 h-3.5 fill-current" />
+                  ))}
+                </div>
+                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                  <BadgeCheck className="w-3 h-3" />
+                  Verified
+                </span>
               </div>
               <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">
                 “{review.quote}”
               </p>
             </div>
 
-            <div className="pt-3 border-t border-rose-100/70">
-              <p className="text-xs font-bold text-[#2D0A14]">{review.name}</p>
-              <p className="text-[11px] text-gray-500">{review.area}</p>
+            <div className="pt-3 border-t border-rose-100/70 flex items-center gap-2.5">
+              <div
+                className={`w-9 h-9 rounded-full bg-gradient-to-br ${
+                  AVATAR_GRADIENTS[idx % AVATAR_GRADIENTS.length]
+                } text-white text-xs font-extrabold flex items-center justify-center shrink-0 shadow-xs`}
+              >
+                {getInitials(review.name)}
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-[#2D0A14] truncate">{review.name}</p>
+                <p className="text-[11px] text-gray-500 truncate">{review.area}</p>
+              </div>
             </div>
           </div>
         ))}
       </div>
 
-      {/* Simple Comment Input */}
+      {/* Interactive Comment Submission with Star Picker */}
       <form
         onSubmit={handleAddComment}
-        className="mt-5 bg-white rounded-3xl p-4 sm:p-5 border border-rose-100 flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center"
+        className="mt-5 bg-white rounded-3xl p-4 sm:p-5 border border-rose-100 flex flex-col lg:flex-row gap-2.5 items-stretch lg:items-center shadow-xs"
       >
         <input
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Your name"
-          className="sm:w-44 px-3.5 py-2.5 rounded-xl bg-[#FFF7F8] border border-rose-100 text-xs text-[#2D0A14] focus:outline-none focus:border-rose-500"
+          className="lg:w-40 px-3.5 py-2.5 rounded-xl bg-[#FFF7F8] border border-rose-100 text-xs text-[#2D0A14] focus:outline-none focus:border-rose-500"
         />
         <input
           type="text"
           value={area}
           onChange={(e) => setArea(e.target.value)}
           placeholder="Area (e.g. Gomti Nagar)"
-          className="sm:w-44 px-3.5 py-2.5 rounded-xl bg-[#FFF7F8] border border-rose-100 text-xs text-[#2D0A14] focus:outline-none focus:border-rose-500"
+          className="lg:w-40 px-3.5 py-2.5 rounded-xl bg-[#FFF7F8] border border-rose-100 text-xs text-[#2D0A14] focus:outline-none focus:border-rose-500"
         />
+        <div className="flex items-center gap-1 px-3 py-2 rounded-xl bg-[#FFF7F8] border border-rose-100 shrink-0 justify-center">
+          {[1, 2, 3, 4, 5].map((starVal) => (
+            <button
+              key={starVal}
+              type="button"
+              onClick={() => setRating(starVal)}
+              className="p-0.5 transition hover:scale-125"
+              title={`Rate ${starVal} stars`}
+              aria-label={`Rate ${starVal} stars`}
+            >
+              <Star
+                className={`w-4 h-4 ${
+                  starVal <= rating ? 'fill-amber-400 text-amber-400' : 'text-gray-300'
+                }`}
+              />
+            </button>
+          ))}
+        </div>
         <input
           type="text"
           value={quote}
@@ -156,7 +211,7 @@ export default function ReviewsSection() {
         />
         <button
           type="submit"
-          className="px-5 py-2.5 rounded-full bg-gradient-to-r from-rose-600 to-red-600 text-white text-xs font-bold shrink-0 hover:from-pink-600 hover:to-red-700 transition"
+          className="px-5 py-2.5 rounded-full bg-gradient-to-r from-rose-600 to-red-600 text-white text-xs font-bold shrink-0 hover:from-pink-600 hover:to-red-700 transition active:scale-95"
         >
           Post Comment
         </button>

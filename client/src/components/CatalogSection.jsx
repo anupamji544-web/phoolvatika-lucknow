@@ -12,6 +12,7 @@ import {
   RotateCcw,
   Sun,
   Image as ImageIcon,
+  Star,
 } from 'lucide-react';
 import { lazy, Suspense, useRef, useState } from 'react';
 import { buildWhatsAppLink, formatINR } from '../api';
@@ -92,7 +93,7 @@ export default function CatalogSection({
 
       {/* Responsive Grid: 1-col tiny phones, 2-col phones, 3-col tablets, 4-col desktop */}
       <div className="grid grid-cols-1 min-[375px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
-        {items.map((item) => {
+        {items.map((item, idx) => {
           const tier = itemType === 'puja' ? getSelectedTier(item) : null;
           const displayPrice = tier ? tier.price : item.price;
           const displayMrp = tier ? tier.mrp : item.original_price;
@@ -103,18 +104,24 @@ export default function CatalogSection({
           return (
             <div
               key={`${itemType}-${item.id}`}
-              className="group bg-white rounded-2xl sm:rounded-3xl p-2.5 sm:p-3.5 border border-rose-100/80 shadow-[0_2px_14px_rgba(190,18,60,0.04)] hover:shadow-[0_14px_34px_rgba(14,165,233,0.16)] hover:-translate-y-1 transition-all duration-300 flex flex-col"
+              style={{ animationDelay: `${Math.min(idx * 45, 360)}ms` }}
+              className="pv-fade-up group bg-white rounded-2xl sm:rounded-3xl p-2.5 sm:p-3.5 border border-rose-100/80 shadow-[0_4px_16px_rgba(190,18,60,0.05)] hover:shadow-[0_18px_38px_rgba(14,165,233,0.18)] hover:-translate-y-1.5 transition-all duration-300 flex flex-col"
             >
               {/* Photo + Hover Mini-Action Bar */}
               <div
                 onClick={() => setQuickView({ item, tier })}
-                className="relative aspect-[4/3.6] rounded-2xl overflow-hidden bg-[#FFF7F8] mb-3 cursor-pointer"
+                className="pv-card-sheen relative aspect-[4/3.6] rounded-2xl overflow-hidden bg-[#FFF7F8] mb-3 cursor-pointer"
               >
                 <img
                   src={item.image}
                   alt={item.name}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
+                {item.badge && (
+                  <span className="absolute top-2 left-2 z-10 px-2.5 py-0.5 rounded-full bg-black/65 backdrop-blur-md text-amber-200 border border-white/20 text-[9px] sm:text-[10px] font-bold shadow-sm max-w-[65%] truncate">
+                    {item.badge}
+                  </span>
+                )}
                 {isBouquetSection && (
                   <button
                     type="button"
@@ -194,14 +201,22 @@ export default function CatalogSection({
                 </div>
               </div>
 
-              {/* Clean Title + 1-line info */}
+              {/* Clean Title + Rating + 1-line info */}
               <div className="px-0.5 flex-1 flex flex-col">
-                <h3
-                  onClick={() => setQuickView({ item, tier })}
-                  className="font-bold text-[#2D0A14] text-xs sm:text-base leading-snug line-clamp-2 min-h-[2.1rem] sm:min-h-0 cursor-pointer hover:text-rose-600 transition"
-                >
-                  {item.name}
-                </h3>
+                <div className="flex items-start justify-between gap-1.5">
+                  <h3
+                    onClick={() => setQuickView({ item, tier })}
+                    className="font-bold text-[#2D0A14] text-xs sm:text-base leading-snug line-clamp-2 min-h-[2.1rem] sm:min-h-0 cursor-pointer hover:text-rose-600 transition"
+                  >
+                    {item.name}
+                  </h3>
+                  {item.rating && (
+                    <span className="shrink-0 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[10px] font-bold">
+                      <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />
+                      {Number(item.rating).toFixed(1)}
+                    </span>
+                  )}
+                </div>
                 <p className="text-xs text-gray-500 mt-0.5 line-clamp-1">{subtext}</p>
 
                 {/* Optional 250g / 500g / 1kg Selector */}

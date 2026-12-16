@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUp } from 'lucide-react';
 
 const THEME_SCROLL_PALETTES = {
   blue: [
@@ -73,6 +74,7 @@ export default function ScrollColorEngine({ theme = 'blue' }) {
   const barRef = useRef(null);
   const washTopRef = useRef(null);
   const washBottomRef = useRef(null);
+  const [showTopBtn, setShowTopBtn] = useState(false);
 
   useEffect(() => {
     const palette = THEME_SCROLL_PALETTES[theme] || THEME_SCROLL_PALETTES.blue;
@@ -83,6 +85,8 @@ export default function ScrollColorEngine({ theme = 'blue' }) {
       const docEl = document.documentElement;
       const maxScroll = Math.max(1, docEl.scrollHeight - window.innerHeight);
       const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      const shouldShow = window.scrollY > 450;
+      setShowTopBtn((prev) => (prev === shouldShow ? prev : shouldShow));
 
       const maxIdx = palette.length - 1;
       const scaled = progress * maxIdx;
@@ -155,6 +159,18 @@ export default function ScrollColorEngine({ theme = 'blue' }) {
         aria-hidden="true"
         className="fixed inset-0 pointer-events-none z-0 transition-colors duration-300"
       />
+
+      {showTopBtn && (
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="Scroll back to top"
+          title="Back to top"
+          className="hidden sm:inline-flex fixed bottom-40 right-4 lg:bottom-22 lg:right-6 z-30 w-10 h-10 rounded-full bg-[#3B0A18] text-white border border-white/25 shadow-lg items-center justify-center hover:scale-110 active:scale-95 transition-all"
+        >
+          <ArrowUp className="w-4 h-4" />
+        </button>
+      )}
     </>
   );
 }

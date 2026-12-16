@@ -901,7 +901,63 @@ html[data-theme='emerald'] .to-\[\#5B0E24\] {
 
 @media (prefers-reduced-motion: reduce) {
   .pv-marquee,
-  .pv-flow-dash {
-    animation: none;
+  .pv-flow-dash,
+  .pv-fade-up,
+  .pv-float-slow {
+    animation: none !important;
   }
+}
+
+@keyframes pvFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pvFloatSlow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.pv-fade-up {
+  animation: pvFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pv-float-slow {
+  animation: pvFloatSlow 4.5s ease-in-out infinite;
+}
+
+.pv-card-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.pv-card-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-115%) skewX(-18deg);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 2;
+}
+
+.pv-card-sheen:hover::after {
+  transform: translateX(125%) skewX(-18deg);
 }

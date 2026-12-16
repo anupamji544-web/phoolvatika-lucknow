@@ -63,7 +63,8 @@ export default function DeliveryLocationsSection({ city, onSelectCity }) {
               Tap your Lucknow locality below to set your delivery area & view available slots
             </p>
           </div>
-          <span className="self-start sm:self-auto px-3.5 py-1.5 rounded-full bg-rose-50 text-rose-700 text-xs font-bold border border-rose-100">
+          <span className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-rose-50 text-rose-700 text-xs font-bold border border-rose-100">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             Selected: {city}
           </span>
         </div>
@@ -75,9 +76,9 @@ export default function DeliveryLocationsSection({ city, onSelectCity }) {
             return (
               <div
                 key={opt.id}
-                className="p-3.5 rounded-2xl bg-[#FFF7F8] border border-rose-100 flex items-start gap-2.5"
+                className="group p-3.5 rounded-2xl bg-[#FFF7F8] border border-rose-100 hover:border-rose-300 hover:-translate-y-0.5 hover:shadow-md transition-all flex items-start gap-2.5"
               >
-                <div className="w-8 h-8 rounded-xl bg-white text-rose-600 flex items-center justify-center shrink-0 shadow-2xs">
+                <div className="w-8 h-8 rounded-xl bg-white text-rose-600 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-110 transition-transform">
                   <Icon className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
@@ -104,9 +105,9 @@ export default function DeliveryLocationsSection({ city, onSelectCity }) {
                   key={area.name}
                   type="button"
                   onClick={() => onSelectCity(full)}
-                  className={`p-2.5 rounded-2xl border text-left transition ${selected
-                    ? 'bg-gradient-to-r from-rose-600 to-red-600 text-white border-rose-600 shadow-sm'
-                    : 'bg-[#FFF7F8] text-[#2D0A14] border-rose-100 hover:border-rose-300'
+                  className={`p-2.5 rounded-2xl border text-left transition-all hover:-translate-y-0.5 active:scale-95 ${selected
+                    ? 'bg-gradient-to-r from-rose-600 to-red-600 text-white border-rose-600 shadow-md ring-2 ring-rose-300/60'
+                    : 'bg-[#FFF7F8] text-[#2D0A14] border-rose-100 hover:border-rose-300 hover:shadow-xs'
                     }`}
                 >
                   <div className="flex items-center justify-between gap-1">
