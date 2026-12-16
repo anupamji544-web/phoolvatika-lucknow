@@ -33,13 +33,19 @@ export default function FloralCursor() {
   }, []);
 
   useEffect(() => {
-    if (!enabled) return undefined;
+    if (!enabled) {
+      document.documentElement.classList.remove('pv-has-floral-cursor');
+      return undefined;
+    }
+
     const canvas = canvasRef.current;
     const labelEl = labelRef.current;
     if (!canvas || !labelEl) return undefined;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return undefined;
+
+    document.documentElement.classList.add('pv-has-floral-cursor');
 
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
     const resize = () => {
@@ -75,7 +81,7 @@ export default function FloralCursor() {
     let lastDrawTime = performance.now();
 
     const spawnPetal = (x, y, vx, vy, size, color, spinSpeed, isBlossom = false) => {
-      if (particles.length > 40) particles.shift();
+      if (particles.length > 36) particles.shift();
       particles.push({
         x,
         y,
@@ -84,7 +90,7 @@ export default function FloralCursor() {
         size,
         color,
         life: 0,
-        maxLife: isBlossom ? 24 : 18 + Math.random() * 10,
+        maxLife: isBlossom ? 22 : 16 + Math.random() * 10,
         angle: Math.random() * Math.PI * 2,
         spinSpeed,
         isBlossom,
@@ -92,8 +98,8 @@ export default function FloralCursor() {
     };
 
     const syncLabelDom = () => {
-      if (pointer.visible && pointer.label) {
-        labelEl.style.transform = `translate3d(${pointer.x + 24}px, ${pointer.y - 16}px, 0)`;
+      if (pointer.visible && pointer.label && pointer.mode !== 'input') {
+        labelEl.style.transform = `translate3d(${pointer.x + 26}px, ${pointer.y + 8}px, 0)`;
         if (pointer.prevLabel !== pointer.label) {
           pointer.prevLabel = pointer.label;
           labelEl.textContent = `✦ ${pointer.label}`;
@@ -105,8 +111,7 @@ export default function FloralCursor() {
       }
     };
 
-    // Single unified paint pass: cursor jewel + rotating lotus + ribbon + trailing blossoms
-    // Always rendered in lockstep at exact pointer coordinates (0 frame lag between parts)
+    // Single unified cursor + blooming lotus render pass (replaces OS arrow with combined Floral Pointer)
     const renderFrame = (now) => {
       const dt = Math.min(32, now - lastDrawTime);
       lastDrawTime = now;
@@ -114,34 +119,38 @@ export default function FloralCursor() {
 
       ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
-      // 1. Prune and draw silky velocity ribbon anchored strictly to (pointer.x, pointer.y)
-      while (ribbonPoints.length > 0 && now - ribbonPoints[0].bornAt > 140) {
+      // Anchor flower crown cleanly right behind the precision tip (0,0) -> (pointer.x + 11, pointer.y + 12)
+      const flowerCenterX = pointer.x + 11;
+      const flowerCenterY = pointer.y + 12;
+
+      // 1. Silky trailing pollen ribbon from the flower core
+      while (ribbonPoints.length > 0 && now - ribbonPoints[0].bornAt > 130) {
         ribbonPoints.shift();
       }
       if (ribbonPoints.length >= 1 && pointer.visible && pointer.mode !== 'input') {
-        const pts = [...ribbonPoints, { x: pointer.x, y: pointer.y, bornAt: now }];
+        const pts = [...ribbonPoints, { x: flowerCenterX, y: flowerCenterY, bornAt: now }];
         for (let i = 1; i < pts.length; i += 1) {
           const p0 = pts[i - 1];
           const p1 = pts[i];
-          const ageAlpha = Math.max(0, 1 - (now - p1.bornAt) / 140);
+          const ageAlpha = Math.max(0, 1 - (now - p1.bornAt) / 130);
           const progress = i / pts.length;
           ctx.beginPath();
           ctx.moveTo(p0.x, p0.y);
           ctx.lineTo(p1.x, p1.y);
           ctx.strokeStyle =
             i % 2 === 0
-              ? `rgba(251, 113, 133, ${(0.65 * ageAlpha * progress).toFixed(3)})`
-              : `rgba(251, 191, 36, ${(0.65 * ageAlpha * progress).toFixed(3)})`;
-          ctx.lineWidth = Math.max(1, progress * 3.8 * ageAlpha);
+              ? `rgba(251, 113, 133, ${(0.58 * ageAlpha * progress).toFixed(3)})`
+              : `rgba(251, 191, 36, ${(0.58 * ageAlpha * progress).toFixed(3)})`;
+          ctx.lineWidth = Math.max(0.9, progress * 3.4 * ageAlpha);
           ctx.lineCap = 'round';
           ctx.stroke();
         }
       }
 
-      // 2. Advance & draw click floral ripples
+      // 2. Click bloom shockwaves centered on click hotspot (0, 0)
       for (let i = shockwaves.length - 1; i >= 0; i -= 1) {
         const sw = shockwaves[i];
-        sw.radius += 2.8 * dtScale;
+        sw.radius += 2.6 * dtScale;
         const alpha = Math.max(0, 1 - sw.radius / sw.maxRadius);
         if (sw.radius >= sw.maxRadius) {
           shockwaves.splice(i, 1);
@@ -149,18 +158,18 @@ export default function FloralCursor() {
         }
         ctx.beginPath();
         ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(251, 191, 36, ${(alpha * 0.78).toFixed(3)})`;
+        ctx.strokeStyle = `rgba(251, 191, 36, ${(alpha * 0.8).toFixed(3)})`;
         ctx.lineWidth = 2;
         ctx.stroke();
       }
 
-      // 3. Advance & draw drifting micro-petals and mini-blossoms trailing from cursor
+      // 3. Trailing drifting micro-petals & mini-blossoms
       for (let i = particles.length - 1; i >= 0; i -= 1) {
         const p = particles[i];
         p.life += dtScale;
         p.x += p.vx * dtScale;
         p.y += p.vy * dtScale;
-        p.vy += 0.025 * dtScale;
+        p.vy += 0.024 * dtScale;
         p.vx *= 0.95;
         p.angle += p.spinSpeed * dtScale;
         const alpha = Math.max(0, 1 - p.life / p.maxLife);
@@ -173,7 +182,7 @@ export default function FloralCursor() {
         ctx.save();
         ctx.translate(p.x, p.y);
         ctx.rotate(p.angle);
-        ctx.globalAlpha = alpha * 0.92;
+        ctx.globalAlpha = alpha * 0.9;
         ctx.fillStyle = p.color;
 
         if (p.isBlossom) {
@@ -197,78 +206,83 @@ export default function FloralCursor() {
         ctx.restore();
       }
 
-      // 4. Draw Unified 8-Petal Lotus Blossom + Twin Pollen Orbs + Center Jewel right at (pointer.x, pointer.y)
-      if (pointer.visible) {
-        pointer.scale += (pointer.targetScale - pointer.scale) * 0.35;
-        pointer.spinAngle = (pointer.spinAngle + 0.015 * dtScale) % (Math.PI * 2);
+      // 4. Unified Combined Floral-Pointer Cursor (hidden over text inputs so native I-beam shows)
+      if (pointer.visible && pointer.mode !== 'input') {
+        pointer.scale += (pointer.targetScale - pointer.scale) * 0.36;
+        pointer.spinAngle = (pointer.spinAngle + 0.018 * dtScale) % (Math.PI * 2);
 
-        const baseRadius = (pointer.mode === 'input' ? 11 : 19.5) * pointer.scale;
-        const alpha = pointer.mode === 'input' ? 0.28 : 0.95;
+        const isInteractive = pointer.mode === 'interactive';
+        const bloomRadius = (isInteractive ? 15.5 : 13) * pointer.scale;
 
+        // 4A. Blooming 8-Petal Lotus Crown right beneath pointer wing
         ctx.save();
-        ctx.translate(pointer.x, pointer.y);
-        ctx.globalAlpha = alpha;
-
-        // Rotating 8-petal lotus ring
-        ctx.save();
+        ctx.translate(flowerCenterX, flowerCenterY);
         ctx.rotate(pointer.spinAngle);
 
-        // Outer delicate dashed orbit ring
-        ctx.beginPath();
-        ctx.setLineDash([3, 4]);
-        ctx.arc(0, 0, baseRadius, 0, Math.PI * 2);
-        ctx.strokeStyle = pointer.mode === 'interactive' ? '#FB7185' : '#38BDF8';
-        ctx.lineWidth = pointer.mode === 'interactive' ? 1.5 : 1.15;
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        // 8 symmetrical sculpted lotus petals
-        const petalInner = baseRadius * 0.56;
-        const petalOuter = baseRadius * 0.98;
-        const petalSpread = baseRadius * 0.16;
+        const petalInner = bloomRadius * 0.34;
+        const petalOuter = bloomRadius * 0.95;
+        const petalSpread = bloomRadius * 0.28;
         for (let i = 0; i < 8; i += 1) {
           ctx.save();
           ctx.rotate((i / 8) * Math.PI * 2);
           ctx.beginPath();
           ctx.moveTo(0, -petalOuter);
-          ctx.bezierCurveTo(petalSpread, -petalOuter + petalSpread * 1.4, petalSpread, -petalInner - petalSpread, 0, -petalInner);
-          ctx.bezierCurveTo(-petalSpread, -petalInner - petalSpread, -petalSpread, -petalOuter + petalSpread * 1.4, 0, -petalOuter);
+          ctx.bezierCurveTo(petalSpread, -petalOuter + petalSpread * 1.1, petalSpread, -petalInner - petalSpread * 0.6, 0, -petalInner);
+          ctx.bezierCurveTo(-petalSpread, -petalInner - petalSpread * 0.6, -petalSpread, -petalOuter + petalSpread * 1.1, 0, -petalOuter);
           ctx.fillStyle =
             i % 2 === 0
-              ? pointer.mode === 'interactive'
-                ? 'rgba(251, 113, 133, 0.85)'
-                : 'rgba(251, 113, 133, 0.7)'
-              : 'rgba(251, 191, 36, 0.78)';
+              ? isInteractive
+                ? '#F43F5E'
+                : 'rgba(251, 113, 133, 0.9)'
+              : isInteractive
+                ? '#FBBF24'
+                : 'rgba(244, 114, 182, 0.88)';
           ctx.fill();
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
-          ctx.lineWidth = 0.65;
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+          ctx.lineWidth = 0.7;
           ctx.stroke();
           ctx.restore();
         }
+
+        // Golden pollen core of the attached flower
+        ctx.beginPath();
+        ctx.arc(0, 0, bloomRadius * 0.26, 0, Math.PI * 2);
+        ctx.fillStyle = '#FDE047';
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
         ctx.restore();
 
-        // Counter-rotating twin golden & emerald pollen sparks
-        if (pointer.mode !== 'input') {
-          const revAngle = -pointer.spinAngle * 0.75;
-          [0, Math.PI].forEach((offset, idx) => {
-            const sx = Math.cos(revAngle + offset) * (baseRadius + 2.5);
-            const sy = Math.sin(revAngle + offset) * (baseRadius + 2.5);
-            ctx.beginPath();
-            ctx.arc(sx, sy, 2.1, 0, Math.PI * 2);
-            ctx.fillStyle = idx === 0 ? '#FBBF24' : '#34D399';
-            ctx.fill();
-          });
+        // 4B. Precision Floral Pointer Spear Tip exactly at hotspot (pointer.x, pointer.y)
+        ctx.save();
+        ctx.translate(pointer.x, pointer.y);
+        const arrowScale = pointer.pressed ? 0.88 : isInteractive ? 1.08 : 1;
+        ctx.scale(arrowScale, arrowScale);
 
-          // Crisp center ruby-gold jewel stigma synced on exact pixel
-          const jewelSize = pointer.pressed ? 5 : 3.6;
-          ctx.beginPath();
-          ctx.arc(0, 0, jewelSize, 0, Math.PI * 2);
-          ctx.fillStyle = pointer.mode === 'interactive' ? '#F43F5E' : '#FB7185';
-          ctx.fill();
-          ctx.lineWidth = 1.4;
-          ctx.strokeStyle = '#FFFFFF';
-          ctx.stroke();
-        }
+        const grad = ctx.createLinearGradient(0, 0, 14, 16);
+        grad.addColorStop(0, '#FFFFFF');
+        grad.addColorStop(0.35, isInteractive ? '#FBBF24' : '#FB7185');
+        grad.addColorStop(1, '#BE123C');
+
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(14.5, 6.2);
+        ctx.quadraticCurveTo(8.5, 8.2, 6.2, 14.5);
+        ctx.closePath();
+
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 1.65;
+        ctx.strokeStyle = '#1E0820';
+        ctx.stroke();
+
+        // Subtle crisp white inner highlight at click tip
+        ctx.beginPath();
+        ctx.arc(1.8, 1.8, 1.1, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
 
         ctx.restore();
       }
@@ -284,7 +298,7 @@ export default function FloralCursor() {
       rafId = 0;
       renderFrame(now);
 
-      const recentlyMoved = now - pointer.lastMovePerf < 350;
+      const recentlyMoved = now - pointer.lastMovePerf < 320;
       const hasActiveMotion =
         particles.length > 0 ||
         ribbonPoints.length > 0 ||
@@ -303,8 +317,8 @@ export default function FloralCursor() {
       const latest = samples[samples.length - 1] || e;
 
       if (!pointer.visible) {
-        pointer.lastSpawnX = latest.clientX;
-        pointer.lastSpawnY = latest.clientY;
+        pointer.lastSpawnX = latest.clientX + 11;
+        pointer.lastSpawnY = latest.clientY + 12;
       }
 
       pointer.x = latest.clientX;
@@ -320,56 +334,59 @@ export default function FloralCursor() {
       if (isInput) {
         pointer.mode = 'input';
         pointer.label = '';
-        pointer.targetScale = 0.65;
+        pointer.targetScale = 0.7;
       } else if (customLabelEl) {
         pointer.mode = 'interactive';
         pointer.label = customLabelEl.getAttribute('data-cursor') || '';
-        pointer.targetScale = pointer.pressed ? 0.85 : 1.36;
+        pointer.targetScale = pointer.pressed ? 0.84 : 1.28;
       } else if (interactiveEl) {
         pointer.mode = 'interactive';
         pointer.label = '';
-        pointer.targetScale = pointer.pressed ? 0.85 : 1.24;
+        pointer.targetScale = pointer.pressed ? 0.84 : 1.18;
       } else {
         pointer.mode = 'default';
         pointer.label = '';
-        pointer.targetScale = pointer.pressed ? 0.85 : 1;
+        pointer.targetScale = pointer.pressed ? 0.84 : 1;
       }
 
       if (!isInput) {
         for (let s = 0; s < samples.length; s += 1) {
           const pt = samples[s];
+          const fx = pt.clientX + 11;
+          const fy = pt.clientY + 12;
           const prevRibbon = ribbonPoints[ribbonPoints.length - 1];
-          if (!prevRibbon || Math.hypot(pt.clientX - prevRibbon.x, pt.clientY - prevRibbon.y) > 3) {
-            ribbonPoints.push({ x: pt.clientX, y: pt.clientY, bornAt: now });
-            if (ribbonPoints.length > 16) ribbonPoints.shift();
+          if (!prevRibbon || Math.hypot(fx - prevRibbon.x, fy - prevRibbon.y) > 3) {
+            ribbonPoints.push({ x: fx, y: fy, bornAt: now });
+            if (ribbonPoints.length > 14) ribbonPoints.shift();
           }
         }
 
-        const dist = Math.hypot(pointer.x - pointer.lastSpawnX, pointer.y - pointer.lastSpawnY);
-        if (dist > 6 && now - lastSpawnAt > 14) {
+        const flowerX = pointer.x + 11;
+        const flowerY = pointer.y + 12;
+        const dist = Math.hypot(flowerX - pointer.lastSpawnX, flowerY - pointer.lastSpawnY);
+        if (dist > 7 && now - lastSpawnAt > 16) {
           lastSpawnAt = now;
           const color = BLOOM_COLORS[Math.floor(Math.random() * BLOOM_COLORS.length)];
           const moveAng =
-            Math.atan2(pointer.y - pointer.lastSpawnY, pointer.x - pointer.lastSpawnX) +
+            Math.atan2(flowerY - pointer.lastSpawnY, flowerX - pointer.lastSpawnX) +
             (Math.random() - 0.5);
-          const speed = 0.3 + Math.random() * 0.75;
+          const speed = 0.3 + Math.random() * 0.7;
           spawnPetal(
-            pointer.x,
-            pointer.y,
+            flowerX,
+            flowerY,
             Math.cos(moveAng) * -speed,
             Math.sin(moveAng) * -speed + 0.35,
-            3.0 + Math.random() * 2.4,
+            3.0 + Math.random() * 2.2,
             color,
             (Math.random() - 0.5) * 0.16,
-            Math.random() > 0.7
+            Math.random() > 0.72
           );
-          pointer.lastSpawnX = pointer.x;
-          pointer.lastSpawnY = pointer.y;
+          pointer.lastSpawnX = flowerX;
+          pointer.lastSpawnY = flowerY;
         }
       }
 
       syncLabelDom();
-      // Draw immediately in pointermove so flower + cursor + trail update in exact same instant
       renderFrame(now);
       scheduleTick();
     };
@@ -380,22 +397,22 @@ export default function FloralCursor() {
       pointer.x = e.clientX;
       pointer.y = e.clientY;
       pointer.pressed = true;
-      pointer.targetScale = 0.82;
+      pointer.targetScale = 0.84;
       pointer.lastMovePerf = now;
 
       const target = e.target instanceof Element ? e.target : null;
       const isInput = Boolean(target?.closest('input, textarea, select'));
       if (!isInput && pointer.visible) {
-        shockwaves.push({ x: e.clientX, y: e.clientY, radius: 6, maxRadius: 40 });
-        for (let i = 0; i < 8; i += 1) {
-          const ang = (i / 8) * Math.PI * 2 + Math.random() * 0.25;
-          const spd = 1.5 + Math.random() * 1.4;
+        shockwaves.push({ x: e.clientX, y: e.clientY, radius: 6, maxRadius: 38 });
+        for (let i = 0; i < 7; i += 1) {
+          const ang = (i / 7) * Math.PI * 2 + Math.random() * 0.25;
+          const spd = 1.4 + Math.random() * 1.4;
           spawnPetal(
-            e.clientX,
-            e.clientY,
+            e.clientX + 8,
+            e.clientY + 8,
             Math.cos(ang) * spd,
             Math.sin(ang) * spd,
-            3.5 + Math.random() * 2.5,
+            3.4 + Math.random() * 2.3,
             BLOOM_COLORS[i % BLOOM_COLORS.length],
             (Math.random() - 0.5) * 0.2,
             i % 2 === 0
@@ -409,7 +426,7 @@ export default function FloralCursor() {
     const handlePointerUp = () => {
       pointer.pressed = false;
       pointer.targetScale =
-        pointer.mode === 'interactive' ? (pointer.label ? 1.36 : 1.24) : pointer.mode === 'input' ? 0.65 : 1;
+        pointer.mode === 'interactive' ? (pointer.label ? 1.28 : 1.18) : pointer.mode === 'input' ? 0.7 : 1;
       pointer.lastMovePerf = performance.now();
       scheduleTick();
     };
@@ -428,6 +445,7 @@ export default function FloralCursor() {
     document.addEventListener('mouseleave', handlePointerLeave, { passive: true });
 
     return () => {
+      document.documentElement.classList.remove('pv-has-floral-cursor');
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', handlePointerMove);
@@ -441,14 +459,12 @@ export default function FloralCursor() {
 
   return (
     <>
-      {/* Single unified HiDPI canvas: Center jewel, rotating lotus blossom, pollen sparks, ribbon & trail */}
       <canvas
         ref={canvasRef}
         aria-hidden="true"
         className="fixed inset-0 pointer-events-none z-[72]"
       />
 
-      {/* Contextual Frosted Blossom Label Pill */}
       <div
         ref={labelRef}
         aria-hidden="true"

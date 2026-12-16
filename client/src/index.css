@@ -961,3 +961,16 @@ html[data-theme='emerald'] .to-\[\#5B0E24\] {
 .pv-card-sheen:hover::after {
   transform: translateX(125%) skewX(-18deg);
 }
+
+/* Hide redundant OS arrow when precision Combined Floral Cursor is active on desktop */
+html.pv-has-floral-cursor,
+html.pv-has-floral-cursor * {
+  cursor: none !important;
+}
+
+html.pv-has-floral-cursor input,
+html.pv-has-floral-cursor textarea,
+html.pv-has-floral-cursor select,
+html.pv-has-floral-cursor [contenteditable='true'] {
+  cursor: text !important;
+}
