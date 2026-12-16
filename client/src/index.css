@@ -40,13 +40,13 @@ html[data-theme='emerald'] {
 
   body {
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    background-color: #EFF8FF;
+    background-color: var(--pv-scroll-bg, #EFF8FF);
     background-image:
-      radial-gradient(circle at 10% 12%, rgba(56, 189, 248, 0.16) 0%, transparent 40%),
-      radial-gradient(circle at 90% 25%, rgba(14, 165, 233, 0.12) 0%, transparent 38%),
-      radial-gradient(circle at 50% 85%, rgba(59, 130, 246, 0.08) 0%, transparent 45%);
+      radial-gradient(circle at 10% 12%, var(--pv-scroll-glow-1, rgba(56, 189, 248, 0.16)) 0%, transparent 45%),
+      radial-gradient(circle at 90% 25%, var(--pv-scroll-glow-2, rgba(14, 165, 233, 0.12)) 0%, transparent 42%),
+      radial-gradient(circle at 50% 85%, rgba(59, 130, 246, 0.08) 0%, transparent 48%);
     color: #0C2D48;
-    transition: background-color 0.25s ease, color 0.25s ease;
+    transition: background-color 0.2s ease-out, color 0.25s ease;
   }
 
   .font-serif-display {
@@ -56,7 +56,10 @@ html[data-theme='emerald'] {
 
 /* 1. Light Blue Theme — High Contrast Navy & Deep Sky */
 html[data-theme='blue'] body {
-  background-color: #EFF8FF !important;
+  background-color: var(--pv-scroll-bg, #EFF8FF) !important;
+  background-image:
+    radial-gradient(circle at 12% 14%, var(--pv-scroll-glow-1, rgba(14, 165, 233, 0.22)) 0%, transparent 48%),
+    radial-gradient(circle at 88% 72%, var(--pv-scroll-glow-2, rgba(56, 189, 248, 0.16)) 0%, transparent 45%) !important;
   color: #0C2D48 !important;
 }
 
@@ -204,20 +207,19 @@ html[data-theme='blue'] .shadow-rose-950\/15 {
 
 /* 2. Previous Rose Pink Theme (Reference Image 2) */
 html[data-theme='rose'] body {
-  background-color: #FFF7F8 !important;
+  background-color: var(--pv-scroll-bg, #FFF7F8) !important;
   background-image:
-    radial-gradient(circle at 10% 12%, rgba(244, 63, 94, 0.08) 0%, transparent 38%),
-    radial-gradient(circle at 90% 25%, rgba(236, 72, 153, 0.07) 0%, transparent 35%),
-    radial-gradient(circle at 50% 85%, rgba(225, 29, 72, 0.05) 0%, transparent 45%) !important;
+    radial-gradient(circle at 10% 12%, var(--pv-scroll-glow-1, rgba(244, 63, 94, 0.18)) 0%, transparent 46%),
+    radial-gradient(circle at 88% 74%, var(--pv-scroll-glow-2, rgba(236, 72, 153, 0.14)) 0%, transparent 44%) !important;
   color: #2D0A14 !important;
 }
 
 /* 3. Previous Dark Velvet Theme (Reference Image 1) */
 html[data-theme='dark-velvet'] body {
-  background-color: #12060A !important;
+  background-color: var(--pv-scroll-bg, #12060A) !important;
   background-image:
-    radial-gradient(circle at 12% 12%, rgba(244, 63, 94, 0.14) 0%, transparent 40%),
-    radial-gradient(circle at 88% 30%, rgba(225, 29, 72, 0.1) 0%, transparent 38%) !important;
+    radial-gradient(circle at 12% 12%, var(--pv-scroll-glow-1, rgba(244, 63, 94, 0.24)) 0%, transparent 46%),
+    radial-gradient(circle at 88% 74%, var(--pv-scroll-glow-2, rgba(225, 29, 72, 0.16)) 0%, transparent 44%) !important;
   color: #FFF1F3 !important;
 }
 
@@ -348,10 +350,10 @@ html[data-theme='dark-velvet'] select option {
 
 /* 4. Dark Ocean Theme */
 html[data-theme='dark'] body {
-  background-color: #081526 !important;
+  background-color: var(--pv-scroll-bg, #081526) !important;
   background-image:
-    radial-gradient(circle at 12% 12%, rgba(56, 189, 248, 0.14) 0%, transparent 40%),
-    radial-gradient(circle at 88% 30%, rgba(14, 165, 233, 0.1) 0%, transparent 38%) !important;
+    radial-gradient(circle at 12% 12%, var(--pv-scroll-glow-1, rgba(56, 189, 248, 0.24)) 0%, transparent 46%),
+    radial-gradient(circle at 88% 74%, var(--pv-scroll-glow-2, rgba(14, 165, 233, 0.16)) 0%, transparent 44%) !important;
   color: #E0F2FE !important;
 }
 
@@ -518,10 +520,10 @@ html[data-theme='dark'] select option {
 
 /* 5. Botanical Emerald Theme */
 html[data-theme='emerald'] body {
-  background-color: #F7F6F2 !important;
+  background-color: var(--pv-scroll-bg, #F7F6F2) !important;
   background-image:
-    radial-gradient(circle at 12% 12%, rgba(16, 185, 129, 0.1) 0%, transparent 38%),
-    radial-gradient(circle at 88% 28%, rgba(5, 150, 105, 0.08) 0%, transparent 36%) !important;
+    radial-gradient(circle at 12% 12%, var(--pv-scroll-glow-1, rgba(16, 185, 129, 0.18)) 0%, transparent 46%),
+    radial-gradient(circle at 88% 74%, var(--pv-scroll-glow-2, rgba(5, 150, 105, 0.12)) 0%, transparent 44%) !important;
   color: #0F1D16 !important;
 }
 

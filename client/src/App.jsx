@@ -17,6 +17,7 @@ import BouquetCustomizer from './components/BouquetCustomizer';
 import MembershipWidget from './components/MembershipWidget';
 import EventDecorSection from './components/EventDecorSection';
 import PetalOverlay from './components/PetalOverlay';
+import ScrollColorEngine from './components/ScrollColorEngine';
 import OpeningSplash from './components/OpeningSplash';
 import AuthGate from './components/AuthGate';
 import ReviewsSection from './components/ReviewsSection';
@@ -217,6 +218,7 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col pb-24 lg:pb-0">
       {introLayer}
+      <ScrollColorEngine theme={theme} />
       <PetalOverlay />
       <Navbar
         activeTab={activeTab}
@@ -294,7 +296,7 @@ export default function App() {
         </div>
       )}
 
-      <main className="flex-1">
+      <main className="flex-1 relative z-10">
         {activeTab === 'home' && (
           <HeroBanner
             onApplyPromo={handleApplyHeroPromo}
@@ -435,7 +437,7 @@ export default function App() {
         {activeTab === 'admin' && <AdminStudioView onCatalogUpdated={loadCatalog} />}
       </main>
 
-      <footer className="bg-[#3B0A18] text-white mt-12">
+      <footer className="bg-[#3B0A18] text-white mt-12 relative z-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pb-8 border-b border-rose-200/15">
             <div className="flex items-start gap-3">
