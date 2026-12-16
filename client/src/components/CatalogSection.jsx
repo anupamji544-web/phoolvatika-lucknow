@@ -110,6 +110,7 @@ export default function CatalogSection({
               {/* Photo + Hover Mini-Action Bar */}
               <div
                 onClick={() => setQuickView({ item, tier })}
+                data-cursor="Quick View"
                 className="pv-card-sheen relative aspect-[4/3.6] rounded-2xl overflow-hidden bg-[#FFF7F8] mb-3 cursor-pointer"
               >
                 <img
@@ -125,6 +126,7 @@ export default function CatalogSection({
                 {isBouquetSection && (
                   <button
                     type="button"
+                    data-cursor="360° 3D"
                     onClick={(e) => {
                       e.stopPropagation();
                       open3DView(item, tier);

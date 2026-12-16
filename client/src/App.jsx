@@ -18,6 +18,7 @@ import MembershipWidget from './components/MembershipWidget';
 import EventDecorSection from './components/EventDecorSection';
 import PetalOverlay from './components/PetalOverlay';
 import ScrollColorEngine from './components/ScrollColorEngine';
+import FloralCursor from './components/FloralCursor';
 import FloralEffectsStudio from './components/FloralEffectsStudio';
 import OpeningSplash from './components/OpeningSplash';
 import AuthGate from './components/AuthGate';
@@ -187,6 +188,7 @@ export default function App() {
   if (!userSession) {
     return (
       <>
+        <FloralCursor />
         {introLayer}
         <AuthGate onAuthenticated={setUserSession} />
       </>
@@ -196,6 +198,7 @@ export default function App() {
   if (paymentTarget) {
     return (
       <>
+        <FloralCursor />
         {introLayer}
         <PaymentModal
           target={paymentTarget}
@@ -218,6 +221,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col pb-24 lg:pb-0">
+      <FloralCursor />
       {introLayer}
       <ScrollColorEngine theme={theme} />
       <PetalOverlay />

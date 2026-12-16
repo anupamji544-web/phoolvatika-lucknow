@@ -57,7 +57,11 @@ export default function EventDecorSection({
             style={{ animationDelay: `${Math.min(idx * 55, 330)}ms` }}
             className="pv-fade-up group bg-white rounded-3xl overflow-hidden border border-rose-100/80 shadow-[0_4px_16px_rgba(190,18,60,0.05)] hover:shadow-[0_18px_38px_rgba(14,165,233,0.18)] hover:-translate-y-1.5 transition-all duration-300 flex flex-col"
           >
-            <div className="pv-card-sheen relative h-44 overflow-hidden bg-[#FFF7F8]">
+            <div
+              data-cursor="Explore Decor"
+              onClick={() => onBookEvent(pkg)}
+              className="pv-card-sheen relative h-44 overflow-hidden bg-[#FFF7F8] cursor-pointer"
+            >
               <img
                 src={pkg.image}
                 alt={pkg.title}
@@ -72,7 +76,10 @@ export default function EventDecorSection({
               <div className="hidden md:flex items-center gap-1.5 absolute right-3 bottom-3 z-10 opacity-0 translate-y-1.5 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200">
                 <button
                   type="button"
-                  onClick={() => onBookEvent(pkg)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onBookEvent(pkg);
+                  }}
                   className="px-3 py-1.5 rounded-full bg-white/95 hover:bg-white text-[#2D0A14] text-[10px] font-bold shadow-md transition hover:scale-105"
                 >
                   Quick Book
@@ -84,6 +91,7 @@ export default function EventDecorSection({
                   )}
                   target="_blank"
                   rel="noreferrer"
+                  onClick={(e) => e.stopPropagation()}
                   className="p-1.5 rounded-full bg-[#25D366] text-white shadow-md transition hover:scale-105"
                   title="Ask on WhatsApp"
                 >

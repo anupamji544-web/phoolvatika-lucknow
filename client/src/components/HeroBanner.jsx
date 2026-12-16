@@ -123,7 +123,10 @@ export default function HeroBanner({ onApplyPromo, onJumpToSection }) {
         </div>
 
         {/* Interactive 3D Frosted Glass Card + Morphing Gradient Orb */}
-        <div className="pv-float-slow relative z-10 shrink-0 w-full sm:w-[340px] mx-auto lg:mx-0">
+        <div
+          data-cursor="Claim 15% Off"
+          className="pv-float-slow relative z-10 shrink-0 w-full sm:w-[340px] mx-auto lg:mx-0"
+        >
           <TiltGlassCard
             onClick={onApplyPromo}
             className="p-5 sm:p-6 text-white min-h-[195px] flex flex-col justify-between"
