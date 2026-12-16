@@ -961,27 +961,3 @@ html[data-theme='emerald'] .to-\[\#5B0E24\] {
 .pv-card-sheen:hover::after {
   transform: translateX(125%) skewX(-18deg);
 }
-
-@keyframes pvCursorSpin {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-.pv-cursor-orbit {
-  animation: pvCursorSpin 10s linear infinite;
-}
-
-.pv-cursor-orbit-reverse {
-  animation: pvCursorSpin 14s linear infinite reverse;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pv-cursor-orbit,
-  .pv-cursor-orbit-reverse {
-    animation: none !important;
-  }
-}
