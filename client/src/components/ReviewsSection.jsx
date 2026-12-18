@@ -70,7 +70,7 @@ function getInitials(fullName) {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
-export default function ReviewsSection() {
+export default function ReviewsSection({ userSession }) {
   const [comments, setComments] = useState(() => {
     try {
       const saved = localStorage.getItem('phoolvatika_comments');
@@ -79,7 +79,9 @@ export default function ReviewsSection() {
       return INITIAL_COMMENTS;
     }
   });
-  const [name, setName] = useState('');
+  const [name, setName] = useState(
+    userSession?.type === 'member' ? userSession.name : ''
+  );
   const [area, setArea] = useState('Lucknow');
   const [rating, setRating] = useState(5);
   const [quote, setQuote] = useState('');

@@ -203,11 +203,12 @@ app.post('/api/auth/signup', (req, res) => {
 
   const customerCode = generateCode('CUST');
   const passwordHash = hashPassword(password);
+  const defaultAddress = String(req.body?.default_address || '').trim();
   db.prepare(
-    'INSERT INTO customers (customer_code, name, contact, password_hash) VALUES (?, ?, ?, ?)'
-  ).run(customerCode, name, contact, passwordHash);
+    'INSERT INTO customers (customer_code, name, contact, password_hash, default_address) VALUES (?, ?, ?, ?, ?)'
+  ).run(customerCode, name, contact, passwordHash, defaultAddress);
 
-  const created = db.prepare('SELECT customer_code, name, contact, created_at FROM customers WHERE customer_code = ?').get(customerCode);
+  const created = db.prepare('SELECT customer_code, name, contact, default_address, created_at FROM customers WHERE customer_code = ?').get(customerCode);
   syncToSupabase('customers', { ...created, password_hash: passwordHash }).catch(() => {});
 
   res.status(201).json({
@@ -215,6 +216,7 @@ app.post('/api/auth/signup', (req, res) => {
       customer_code: created.customer_code,
       name: created.name,
       contact: created.contact,
+      default_address: created.default_address || '',
     },
   });
 });
@@ -230,7 +232,7 @@ app.post('/api/auth/login', (req, res) => {
     return res.status(400).json({ error: 'Please enter your password.' });
   }
 
-  const customer = db.prepare('SELECT customer_code, name, contact, password_hash FROM customers WHERE contact = ?').get(contact);
+  const customer = db.prepare('SELECT customer_code, name, contact, default_address, password_hash FROM customers WHERE contact = ?').get(contact);
   if (!customer) {
     return res.status(404).json({
       code: 'ACCOUNT_NOT_FOUND',
@@ -250,6 +252,69 @@ app.post('/api/auth/login', (req, res) => {
       customer_code: customer.customer_code,
       name: customer.name,
       contact: customer.contact,
+      default_address: customer.default_address || '',
+    },
+  });
+});
+
+app.post('/api/auth/reset-password', (req, res) => {
+  const contact = normalizeContact(req.body?.contact);
+  const newPassword = String(req.body?.newPassword || '');
+
+  if (!contact || contact.length < 5) {
+    return res.status(400).json({ error: 'Please enter your registered phone number or email.' });
+  }
+
+  const customer = db.prepare('SELECT customer_code, name, contact, default_address FROM customers WHERE contact = ?').get(contact);
+  if (!customer) {
+    return res.status(404).json({
+      code: 'ACCOUNT_NOT_FOUND',
+      error: 'No registered customer found with this phone or email.',
+    });
+  }
+
+  const pwCheck = validateStrongPassword(newPassword);
+  if (!pwCheck.valid) {
+    return res.status(400).json({ code: 'WEAK_PASSWORD', error: pwCheck.error });
+  }
+
+  const newHash = hashPassword(newPassword);
+  db.prepare('UPDATE customers SET password_hash = ? WHERE contact = ?').run(newHash, contact);
+  updateInSupabase('customers', { password_hash: newHash }, 'contact', contact).catch(() => {});
+
+  res.json({
+    customer: {
+      customer_code: customer.customer_code,
+      name: customer.name,
+      contact: customer.contact,
+      default_address: customer.default_address || '',
+    },
+  });
+});
+
+app.patch('/api/auth/profile', (req, res) => {
+  const contact = normalizeContact(req.body?.contact);
+  const name = String(req.body?.name || '').trim();
+  const defaultAddress = String(req.body?.default_address || '').trim();
+
+  if (!contact || contact.length < 5) {
+    return res.status(400).json({ error: 'Valid account contact is required.' });
+  }
+  const existing = db.prepare('SELECT customer_code, name, contact, default_address FROM customers WHERE contact = ?').get(contact);
+  if (!existing) {
+    return res.status(404).json({ error: 'Customer account not found.' });
+  }
+
+  const nextName = name.length >= 2 ? name : existing.name;
+  db.prepare('UPDATE customers SET name = ?, default_address = ? WHERE contact = ?').run(nextName, defaultAddress, contact);
+  updateInSupabase('customers', { name: nextName }, 'contact', contact).catch(() => {});
+
+  res.json({
+    customer: {
+      customer_code: existing.customer_code,
+      name: nextName,
+      contact: existing.contact,
+      default_address: defaultAddress,
     },
   });
 });

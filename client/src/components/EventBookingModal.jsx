@@ -25,6 +25,7 @@ const EVENT_TYPES = [
 export default function EventBookingModal({
   open,
   selectedPackage,
+  userSession,
   onClose,
   onBookingCreatedForPayment,
   onBookingWhatsApp,
@@ -50,7 +51,13 @@ export default function EventBookingModal({
     }
     const nextWeek = new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0];
     setEventDate((prev) => prev || nextWeek);
-  }, [selectedPackage, open]);
+    if (open && userSession?.type === 'member') {
+      if (userSession.name) setCustomerName((prev) => prev || userSession.name);
+      if (userSession.contact && /^\d{10}$/.test(userSession.contact)) {
+        setCustomerPhone((prev) => prev || userSession.contact);
+      }
+    }
+  }, [selectedPackage, open, userSession]);
 
   if (!open) return null;
 
@@ -103,7 +110,10 @@ export default function EventBookingModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-[2rem] max-w-xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-emerald-950/10">
+      <div
+        data-lenis-prevent
+        className="bg-white rounded-[2rem] max-w-xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-emerald-950/10"
+      >
         <div className="sticky top-0 z-10 bg-[#3B0A18] text-white px-6 py-5 flex items-center justify-between">
           <div>
             <p className="text-xs text-pink-300 font-semibold flex items-center gap-1.5">

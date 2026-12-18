@@ -172,8 +172,17 @@ db.exec(`
     name TEXT NOT NULL,
     contact TEXT UNIQUE NOT NULL,
     password_hash TEXT NOT NULL,
+    default_address TEXT DEFAULT '',
     created_at TEXT DEFAULT (datetime('now'))
   );
 `);
+
+// Safely migrate existing databases without default_address column
+try {
+  const cols = db.prepare('PRAGMA table_info(customers)').all();
+  if (!cols.some((c) => c.name === 'default_address')) {
+    db.exec("ALTER TABLE customers ADD COLUMN default_address TEXT DEFAULT ''");
+  }
+} catch {}
 
 module.exports = db;

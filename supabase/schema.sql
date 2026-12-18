@@ -97,6 +97,7 @@ CREATE TABLE IF NOT EXISTS customers (
   name TEXT NOT NULL,
   contact TEXT UNIQUE NOT NULL,
   password_hash TEXT NOT NULL,
+  default_address TEXT DEFAULT '',
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 

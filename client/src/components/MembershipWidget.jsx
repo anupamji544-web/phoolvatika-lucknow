@@ -10,13 +10,14 @@ import {
   Calendar,
   Sparkles,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api, formatINR } from '../api';
 import WhatsAppIcon from './WhatsAppIcon';
 
 export default function MembershipWidget({
   plans,
   city,
+  userSession,
   onPassCreatedForPayment,
   onPassWhatsApp,
 }) {
@@ -33,6 +34,17 @@ export default function MembershipWidget({
   );
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!selectedPlan || !userSession || userSession.type !== 'member') return;
+    if (userSession.name) setCustomerName((prev) => prev || userSession.name);
+    if (userSession.contact && /^\d{10}$/.test(userSession.contact)) {
+      setCustomerPhone((prev) => prev || userSession.contact);
+    }
+    if (userSession.default_address) {
+      setDeliveryAddress((prev) => prev || userSession.default_address);
+    }
+  }, [selectedPlan, userSession]);
 
   if (!plans || plans.length === 0) return null;
 
@@ -76,7 +88,10 @@ export default function MembershipWidget({
       {/* Floating Side-Corner Membership Button & Window (Bottom-Left) */}
       <div className="fixed bottom-24 left-3 sm:left-4 lg:bottom-6 lg:left-6 z-40 flex flex-col items-start gap-3">
         {panelOpen && !selectedPlan && (
-          <div className="w-[calc(100vw-2rem)] sm:w-[360px] max-h-[72dvh] overflow-y-auto rounded-3xl bg-white shadow-2xl border border-rose-200 animate-in fade-in slide-in-from-bottom-3">
+          <div
+            data-lenis-prevent
+            className="w-[calc(100vw-2rem)] sm:w-[360px] max-h-[72dvh] overflow-y-auto rounded-3xl bg-white shadow-2xl border border-rose-200 animate-in fade-in slide-in-from-bottom-3"
+          >
             <div className="bg-gradient-to-r from-[#3B0A18] to-[#5B0E24] text-white px-5 py-4 flex items-center justify-between sticky top-0 z-10">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-amber-400 to-rose-500 text-white flex items-center justify-center shadow">
@@ -181,7 +196,10 @@ export default function MembershipWidget({
       {/* Subscription Checkout Modal */}
       {selectedPlan && (
         <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-[2rem] max-w-lg w-full max-h-[90dvh] overflow-y-auto shadow-2xl border border-rose-100">
+          <div
+            data-lenis-prevent
+            className="bg-white rounded-[2rem] max-w-lg w-full max-h-[90dvh] overflow-y-auto shadow-2xl border border-rose-100"
+          >
             <div className="bg-[#3B0A18] text-white px-6 py-5 flex items-center justify-between">
               <div>
                 <p className="text-xs text-pink-300 font-semibold">

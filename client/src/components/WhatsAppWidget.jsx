@@ -246,7 +246,7 @@ export default function WhatsAppWidget({
           {mode === 'ai' ? (
             <>
               {/* AI Messages Feed */}
-              <div className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-[#FFF7F8]">
+              <div data-lenis-prevent className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-[#FFF7F8]">
                 {messages.map((msg) => {
                   const isUser = msg.role === 'user';
                   return (
@@ -411,7 +411,7 @@ export default function WhatsAppWidget({
             </>
           ) : (
             /* Direct WhatsApp Quick Topics Panel */
-            <div className="flex-1 overflow-y-auto p-4 space-y-2 bg-[#FFF7F8]">
+            <div data-lenis-prevent className="flex-1 overflow-y-auto p-4 space-y-2 bg-[#FFF7F8]">
               <p className="text-xs font-medium text-gray-500 px-1 mb-2">
                 Tap a topic to start a pre-filled WhatsApp chat:
               </p>

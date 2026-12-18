@@ -22,6 +22,10 @@ export const api = {
     request('/auth/signup', { method: 'POST', body: JSON.stringify(payload) }),
   login: (payload) =>
     request('/auth/login', { method: 'POST', body: JSON.stringify(payload) }),
+  resetPassword: (payload) =>
+    request('/auth/reset-password', { method: 'POST', body: JSON.stringify(payload) }),
+  updateProfile: (payload) =>
+    request('/auth/profile', { method: 'PATCH', body: JSON.stringify(payload) }),
   getConfig: () => request('/config'),
   getProducts: (category = 'All', q = '') => {
     const params = new URLSearchParams();
@@ -74,4 +78,15 @@ export function formatINR(amount) {
 export function buildWhatsAppLink(phone, text) {
   const clean = String(phone || '919876543210').replace(/\D/g, '');
   return `https://wa.me/${clean}?text=${encodeURIComponent(text)}`;
+}
+
+export function saveUserSession(session, rememberMe = true) {
+  const serialized = JSON.stringify(session);
+  if (rememberMe) {
+    localStorage.setItem('phoolvatika_user', serialized);
+    sessionStorage.removeItem('phoolvatika_user');
+  } else {
+    sessionStorage.setItem('phoolvatika_user', serialized);
+    localStorage.removeItem('phoolvatika_user');
+  }
 }

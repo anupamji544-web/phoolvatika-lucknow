@@ -14,7 +14,6 @@ import {
   Moon,
   Palette,
   UserCheck,
-  LogOut,
   LogIn,
   Check,
   ChevronDown,
@@ -73,7 +72,7 @@ export default function Navbar({
   theme,
   onSelectTheme,
   userSession,
-  onLogout,
+  onOpenAccount,
 }) {
   const [themeOpen, setThemeOpen] = useState(false);
   const themeMenuRef = useRef(null);
@@ -92,7 +91,8 @@ export default function Navbar({
   const currentTheme = THEME_OPTIONS.find((t) => t.id === theme) || THEME_OPTIONS[0];
   const selectTab = (tabId) => {
     setActiveTab(tabId);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (window.__pvLenis) window.__pvLenis.scrollTo(0);
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
   };
   const goHome = () => {
     selectTab('home');
@@ -270,16 +270,15 @@ export default function Navbar({
             {userSession && (
               <button
                 type="button"
-                onClick={onLogout}
+                onClick={onOpenAccount}
                 className="flex items-center gap-1.5 px-2 sm:px-2.5 xl:px-3 py-1.5 sm:py-2 rounded-full bg-white text-[#2D0A14] border border-rose-100 hover:text-rose-600 transition text-xs font-semibold shadow-2xs cursor-pointer"
-                title={userSession.type === 'member' ? `Signed in as ${userSession.name} — click to logout` : 'Browsing as Guest — click to Login / Sign Up'}
-                aria-label={userSession.type === 'member' ? 'Logout' : 'Login or Sign Up'}
+                title={userSession.type === 'member' ? `Account & Orders (${userSession.name})` : 'Browsing as Guest — click to Login / Sign Up'}
+                aria-label={userSession.type === 'member' ? 'My Account & Orders' : 'Login or Sign Up'}
               >
                 {userSession.type === 'member' ? (
                   <>
                     <UserCheck className="w-4 h-4 text-emerald-600 shrink-0" />
                     <span className="hidden xl:inline max-w-[84px] truncate">{userSession.name}</span>
-                    <LogOut className="w-3.5 h-3.5 text-rose-500 shrink-0" />
                   </>
                 ) : (
                   <>

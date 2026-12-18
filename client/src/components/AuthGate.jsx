@@ -12,8 +12,11 @@ import {
   ShieldCheck,
   Wand2,
   ArrowLeft,
+  MapPin,
+  KeyRound,
+  X,
 } from 'lucide-react';
-import { api } from '../api';
+import { api, saveUserSession } from '../api';
 import PetalOverlay from './PetalOverlay';
 import BrandLogo from './BrandLogo';
 
@@ -51,14 +54,16 @@ function generateStrongPassword() {
   return chars.join('');
 }
 
-export default function AuthGate({ onAuthenticated }) {
-  // step: 'identify' | 'login' | 'signup'
-  const [step, setStep] = useState('identify');
+export default function AuthGate({ onAuthenticated, onClose, initialStep = 'identify' }) {
+  // step: 'identify' | 'login' | 'signup' | 'reset'
+  const [step, setStep] = useState(initialStep);
   const [knownName, setKnownName] = useState('');
   const [name, setName] = useState('');
   const [contact, setContact] = useState('');
+  const [defaultAddress, setDefaultAddress] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -146,14 +151,16 @@ export default function AuthGate({ onAuthenticated }) {
           name: name.trim(),
           contact: contact.trim(),
           password,
+          default_address: defaultAddress.trim(),
         });
         const session = {
           type: 'member',
           customer_code: res.customer.customer_code,
           name: res.customer.name,
           contact: res.customer.contact,
+          default_address: res.customer.default_address || '',
         };
-        localStorage.setItem('phoolvatika_user', JSON.stringify(session));
+        saveUserSession(session, rememberMe);
         onAuthenticated(session);
       } catch (err) {
         if (err.code === 'ACCOUNT_EXISTS') {
@@ -164,6 +171,39 @@ export default function AuthGate({ onAuthenticated }) {
           return;
         }
         setError(err.message || 'Could not create account.');
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
+
+    if (step === 'reset') {
+      if (!contact.trim() || contact.trim().length < 5) {
+        setError('Please enter your registered phone number or email.');
+        return;
+      }
+      if (!isStrongPassword) {
+        setError('Please choose a new strong password meeting all 5 requirements below.');
+        return;
+      }
+
+      setLoading(true);
+      try {
+        const res = await api.resetPassword({
+          contact: contact.trim(),
+          newPassword: password,
+        });
+        const session = {
+          type: 'member',
+          customer_code: res.customer.customer_code,
+          name: res.customer.name,
+          contact: res.customer.contact,
+          default_address: res.customer.default_address || '',
+        };
+        saveUserSession(session, rememberMe);
+        onAuthenticated(session);
+      } catch (err) {
+        setError(err.message || 'Unable to reset password.');
       } finally {
         setLoading(false);
       }
@@ -191,8 +231,9 @@ export default function AuthGate({ onAuthenticated }) {
         customer_code: res.customer.customer_code,
         name: res.customer.name,
         contact: res.customer.contact,
+        default_address: res.customer.default_address || '',
       };
-      localStorage.setItem('phoolvatika_user', JSON.stringify(session));
+      saveUserSession(session, rememberMe);
       onAuthenticated(session);
     } catch (err) {
       if (err.code === 'ACCOUNT_NOT_FOUND') {
@@ -216,23 +257,45 @@ export default function AuthGate({ onAuthenticated }) {
   };
 
   const handleGuest = () => {
+    if (onClose) {
+      onClose();
+      return;
+    }
     const guest = { type: 'guest', name: 'Guest' };
-    localStorage.setItem('phoolvatika_user', JSON.stringify(guest));
+    saveUserSession(guest, true);
     onAuthenticated(guest);
   };
 
-  return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-8 relative overflow-hidden">
-      <PetalOverlay />
+  const isPasswordRuleStep = step === 'signup' || step === 'reset';
 
-      <div className="w-full max-w-md bg-white rounded-3xl border border-rose-200/80 shadow-2xl p-6 sm:p-8 relative z-20">
+  return (
+    <div
+      className={
+        onClose
+          ? 'fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4'
+          : 'min-h-screen flex items-center justify-center px-4 py-8 relative overflow-hidden'
+      }
+    >
+      {!onClose && <PetalOverlay />}
+
+      <div
+        data-lenis-prevent
+        className="w-full max-w-md max-h-[92dvh] overflow-y-auto bg-white rounded-3xl border border-rose-200/80 shadow-2xl p-6 sm:p-8 relative z-20"
+      >
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close login modal"
+            className="absolute top-4 right-4 p-2 rounded-full bg-rose-50 hover:bg-rose-100 text-[#2D0A14] transition"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        )}
+
         {/* Brand Header */}
         <div className="mb-5">
-          <BrandLogo
-            layout="stacked"
-            size="lg"
-            subtitle="Lucknow Fresh Flowers & Events"
-          />
+          <BrandLogo layout="stacked" size="lg" subtitle="Lucknow Fresh Flowers & Events" />
         </div>
 
         {/* Mode Pills */}
@@ -240,30 +303,33 @@ export default function AuthGate({ onAuthenticated }) {
           <button
             type="button"
             onClick={() => switchMode('identify')}
-            className={`py-2 rounded-xl transition-all ${step === 'identify'
-              ? 'bg-gradient-to-r from-rose-600 to-red-600 text-white shadow-sm'
-              : 'text-[#2D0A14]/75 hover:text-rose-700'
-              }`}
+            className={`py-2 rounded-xl transition-all ${
+              step === 'identify'
+                ? 'bg-gradient-to-r from-rose-600 to-red-600 text-white shadow-sm'
+                : 'text-[#2D0A14]/75 hover:text-rose-700'
+            }`}
           >
             Continue
           </button>
           <button
             type="button"
             onClick={() => switchMode('login')}
-            className={`py-2 rounded-xl transition-all ${step === 'login'
-              ? 'bg-gradient-to-r from-rose-600 to-red-600 text-white shadow-sm'
-              : 'text-[#2D0A14]/75 hover:text-rose-700'
-              }`}
+            className={`py-2 rounded-xl transition-all ${
+              step === 'login' || step === 'reset'
+                ? 'bg-gradient-to-r from-rose-600 to-red-600 text-white shadow-sm'
+                : 'text-[#2D0A14]/75 hover:text-rose-700'
+            }`}
           >
             Login
           </button>
           <button
             type="button"
             onClick={() => switchMode('signup')}
-            className={`py-2 rounded-xl transition-all ${step === 'signup'
-              ? 'bg-gradient-to-r from-rose-600 to-red-600 text-white shadow-sm'
-              : 'text-[#2D0A14]/75 hover:text-rose-700'
-              }`}
+            className={`py-2 rounded-xl transition-all ${
+              step === 'signup'
+                ? 'bg-gradient-to-r from-rose-600 to-red-600 text-white shadow-sm'
+                : 'text-[#2D0A14]/75 hover:text-rose-700'
+            }`}
           >
             Sign Up
           </button>
@@ -283,8 +349,8 @@ export default function AuthGate({ onAuthenticated }) {
                 Welcome! New or Returning Customer?
               </h2>
               <p className="text-xs text-gray-500">
-                Enter your phone number or email — returning customers will be asked to login, and
-                new customers will sign up first.
+                Enter your phone number or email — returning customers will login cleanly, and new
+                customers sign up in seconds.
               </p>
             </div>
 
@@ -325,14 +391,18 @@ export default function AuthGate({ onAuthenticated }) {
             <div className="flex items-center justify-between">
               <button
                 type="button"
-                onClick={() => switchMode('identify')}
+                onClick={() => switchMode(step === 'reset' ? 'login' : 'identify')}
                 className="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 hover:text-rose-700"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                Change contact
+                {step === 'reset' ? 'Back to login' : 'Change contact'}
               </button>
               <span className="text-[11px] font-bold uppercase tracking-wider text-rose-500">
-                {step === 'signup' ? 'New Customer Sign Up' : 'Customer Login'}
+                {step === 'signup'
+                  ? 'New Customer Sign Up'
+                  : step === 'reset'
+                    ? 'Reset Password'
+                    : 'Customer Login'}
               </span>
             </div>
 
@@ -377,12 +447,30 @@ export default function AuthGate({ onAuthenticated }) {
               </div>
             </div>
 
+            {step === 'signup' && (
+              <div>
+                <label className="block text-xs font-semibold text-[#2D0A14] mb-1">
+                  Saved Lucknow Address <span className="text-gray-400 font-normal">(optional, auto-fills checkout)</span>
+                </label>
+                <div className="relative">
+                  <MapPin className="w-4 h-4 text-rose-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={defaultAddress}
+                    onChange={(e) => setDefaultAddress(e.target.value)}
+                    placeholder="e.g. 4/120 Vibhav Khand, Gomti Nagar"
+                    className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-rose-200 text-sm text-[#2D0A14] focus:outline-none focus:border-rose-500 bg-rose-50/30"
+                  />
+                </div>
+              </div>
+            )}
+
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="block text-xs font-semibold text-[#2D0A14]">
-                  Password
+                  {step === 'reset' ? 'New Strong Password' : 'Password'}
                 </label>
-                {step === 'signup' && (
+                {isPasswordRuleStep ? (
                   <button
                     type="button"
                     onClick={handleSuggestPassword}
@@ -390,6 +478,17 @@ export default function AuthGate({ onAuthenticated }) {
                   >
                     <Wand2 className="w-3 h-3" />
                     Suggest Strong Password
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      switchMode('reset', 'Enter your registered phone/email and set a new strong password.')
+                    }
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-600 hover:text-rose-700"
+                  >
+                    <KeyRound className="w-3 h-3" />
+                    Forgot Password?
                   </button>
                 )}
               </div>
@@ -400,7 +499,13 @@ export default function AuthGate({ onAuthenticated }) {
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder={step === 'signup' ? 'Create a strong password' : 'Enter your password'}
+                  placeholder={
+                    step === 'signup'
+                      ? 'Create a strong password'
+                      : step === 'reset'
+                        ? 'Enter new strong password'
+                        : 'Enter your password'
+                  }
                   className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-rose-200 text-sm text-[#2D0A14] focus:outline-none focus:border-rose-500 bg-rose-50/30"
                 />
                 <button
@@ -414,7 +519,7 @@ export default function AuthGate({ onAuthenticated }) {
               </div>
             </div>
 
-            {step === 'signup' && (
+            {isPasswordRuleStep && (
               <div className="rounded-xl bg-rose-50/70 border border-rose-100 p-3 space-y-2">
                 <div className="flex items-center justify-between text-[11px] font-semibold">
                   <span className="text-gray-600">Password Strength</span>
@@ -436,8 +541,9 @@ export default function AuthGate({ onAuthenticated }) {
                   {ruleResults.map((rule) => (
                     <li
                       key={rule.id}
-                      className={`flex items-center gap-1.5 text-[11px] ${rule.passed ? 'text-emerald-700 font-medium' : 'text-gray-500'
-                        }`}
+                      className={`flex items-center gap-1.5 text-[11px] ${
+                        rule.passed ? 'text-emerald-700 font-medium' : 'text-gray-500'
+                      }`}
                     >
                       {rule.passed ? (
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
@@ -451,6 +557,16 @@ export default function AuthGate({ onAuthenticated }) {
               </div>
             )}
 
+            <label className="flex items-center gap-2 text-xs text-gray-600 cursor-pointer select-none pt-0.5">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="rounded border-rose-300 text-rose-600 focus:ring-rose-500"
+              />
+              <span>Remember me & auto-fill my checkout details</span>
+            </label>
+
             {error && (
               <p className="text-xs font-medium text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
                 {error}
@@ -459,17 +575,21 @@ export default function AuthGate({ onAuthenticated }) {
 
             <button
               type="submit"
-              disabled={loading || (step === 'signup' && !isStrongPassword)}
+              disabled={loading || (isPasswordRuleStep && !isStrongPassword)}
               className="w-full py-3 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 text-white font-semibold text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-55 disabled:cursor-not-allowed"
             >
               <span>
                 {loading
                   ? step === 'login'
                     ? 'Logging in...'
-                    : 'Creating account...'
+                    : step === 'reset'
+                      ? 'Updating password...'
+                      : 'Creating account...'
                   : step === 'login'
                     ? 'Login to PhoolVatika'
-                    : 'Sign Up & Enter Store'}
+                    : step === 'reset'
+                      ? 'Reset Password & Sign In'
+                      : 'Sign Up & Enter Store'}
               </span>
               <ArrowRight className="w-4 h-4" />
             </button>
@@ -490,7 +610,7 @@ export default function AuthGate({ onAuthenticated }) {
           className="w-full py-2.5 rounded-xl border border-rose-200 bg-rose-50/60 hover:bg-rose-100/70 text-[#2D0A14] font-semibold text-sm transition-all flex items-center justify-center gap-2"
         >
           <Sparkles className="w-4 h-4 text-rose-500" />
-          <span>Explore as Guest</span>
+          <span>{onClose ? 'Continue Exploring as Guest' : 'Explore as Guest'}</span>
         </button>
       </div>
     </div>

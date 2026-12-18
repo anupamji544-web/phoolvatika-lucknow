@@ -22,6 +22,7 @@ import FloralCursor from './components/FloralCursor';
 import FloralEffectsStudio from './components/FloralEffectsStudio';
 import OpeningSplash from './components/OpeningSplash';
 import AuthGate from './components/AuthGate';
+import AccountModal from './components/AccountModal';
 import ReviewsSection from './components/ReviewsSection';
 import DeliveryLocationsSection from './components/DeliveryLocationsSection';
 import WhatsAppSection from './components/WhatsAppSection';
@@ -35,12 +36,14 @@ export default function App() {
   const [showIntro, setShowIntro] = useState(true);
   const [userSession, setUserSession] = useState(() => {
     try {
-      const saved = localStorage.getItem('phoolvatika_user');
+      const saved =
+        localStorage.getItem('phoolvatika_user') || sessionStorage.getItem('phoolvatika_user');
       return saved ? JSON.parse(saved) : null;
     } catch {
       return null;
     }
   });
+  const [accountModalOpen, setAccountModalOpen] = useState(false);
   const [config, setConfig] = useState({ whatsappNumber: '919876543210', storeName: 'PhoolVatika' });
   const [activeTab, setActiveTab] = useState('home');
   const VALID_THEMES = ['blue', 'rose', 'dark-velvet', 'dark', 'emerald'];
@@ -90,6 +93,7 @@ export default function App() {
 
   function handleLogout() {
     localStorage.removeItem('phoolvatika_user');
+    sessionStorage.removeItem('phoolvatika_user');
     setUserSession(null);
   }
 
@@ -237,7 +241,7 @@ export default function App() {
         theme={theme}
         onSelectTheme={handleSelectTheme}
         userSession={userSession}
-        onLogout={handleLogout}
+        onOpenAccount={() => setAccountModalOpen(true)}
       />
 
       {toast && (
@@ -428,7 +432,7 @@ export default function App() {
         )}
 
         {/* 8. Client Reviews Section */}
-        {activeTab === 'home' && <ReviewsSection />}
+        {activeTab === 'home' && <ReviewsSection userSession={userSession} />}
 
         {/* 9. Dedicated WhatsApp Section */}
         {activeTab === 'home' && (
@@ -540,6 +544,7 @@ export default function App() {
         promo={promo}
         setPromo={setPromo}
         city={city}
+        userSession={userSession}
         onOrderCreatedForPayment={(order) => {
           setCartOpen(false);
           setPaymentTarget({
@@ -564,6 +569,7 @@ export default function App() {
       <EventBookingModal
         open={eventModalOpen}
         selectedPackage={selectedEventPkg}
+        userSession={userSession}
         onClose={() => setEventModalOpen(false)}
         onBookingCreatedForPayment={(booking, whatsappUrl) => {
           setPaymentTarget({
@@ -584,6 +590,7 @@ export default function App() {
       <MembershipWidget
         plans={passPlans}
         city={city}
+        userSession={userSession}
         onPassCreatedForPayment={(pass, whatsappUrl) => {
           setPaymentTarget({
             type: 'pass',
@@ -597,6 +604,18 @@ export default function App() {
             code: pass.pass_code,
             url: whatsappUrl,
           });
+        }}
+      />
+
+      <AccountModal
+        open={accountModalOpen}
+        userSession={userSession}
+        onClose={() => setAccountModalOpen(false)}
+        onUpdateSession={(nextSession) => setUserSession(nextSession)}
+        onLogout={handleLogout}
+        onOpenTrackCode={(code) => {
+          setTrackCode(code);
+          setActiveTab('track');
         }}
       />
 

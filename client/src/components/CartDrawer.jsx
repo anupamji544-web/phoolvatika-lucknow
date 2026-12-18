@@ -16,7 +16,7 @@ import {
   ArrowRight,
   ArrowLeft,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api, formatINR } from '../api';
 
 export default function CartDrawer({
@@ -29,6 +29,7 @@ export default function CartDrawer({
   promo,
   setPromo,
   city,
+  userSession,
   onOrderCreatedForPayment,
   onOrderCompletedViaWhatsApp,
 }) {
@@ -49,6 +50,19 @@ export default function CartDrawer({
   const [deliveryAddress, setDeliveryAddress] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!open || !userSession || userSession.type !== 'member') return;
+    if (userSession.name) {
+      setCustomerName((prev) => prev || userSession.name);
+    }
+    if (userSession.contact && /^\d{10}$/.test(userSession.contact)) {
+      setCustomerPhone((prev) => prev || userSession.contact);
+    }
+    if (userSession.default_address) {
+      setDeliveryAddress((prev) => prev || userSession.default_address);
+    }
+  }, [open, userSession]);
 
   if (!open) return null;
 
@@ -170,7 +184,7 @@ export default function CartDrawer({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto px-5 py-5 space-y-4">
+        <div data-lenis-prevent className="flex-1 overflow-y-auto px-5 py-5 space-y-4">
           {cart.length === 0 ? (
             <div className="bg-white rounded-3xl p-10 text-center mt-8 shadow-xs border border-rose-100">
               <ShoppingBag className="w-12 h-12 text-rose-400 mx-auto mb-3" />

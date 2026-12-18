@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
+import Lenis from 'lenis';
+import 'lenis/dist/lenis.css';
 
 const THEME_SCROLL_PALETTES = {
   blue: [
@@ -76,6 +78,39 @@ export default function ScrollColorEngine({ theme = 'blue' }) {
   const washBottomRef = useRef(null);
   const [showTopBtn, setShowTopBtn] = useState(false);
 
+  // Initialize Lenis smooth momentum scrolling once on mount
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+
+    const lenis = new Lenis({
+      duration: 1.05,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      touchMultiplier: 1.35,
+    });
+    window.__pvLenis = lenis;
+
+    lenis.on('scroll', () => {
+      window.dispatchEvent(new CustomEvent('pv-lenis-scroll'));
+    });
+
+    let lenisRaf = 0;
+    const raf = (time) => {
+      lenis.raf(time);
+      lenisRaf = window.requestAnimationFrame(raf);
+    };
+    lenisRaf = window.requestAnimationFrame(raf);
+
+    return () => {
+      window.cancelAnimationFrame(lenisRaf);
+      lenis.destroy();
+      if (window.__pvLenis === lenis) {
+        delete window.__pvLenis;
+      }
+    };
+  }, []);
+
   useEffect(() => {
     const palette = THEME_SCROLL_PALETTES[theme] || THEME_SCROLL_PALETTES.blue;
     let rafId = 0;
@@ -128,11 +163,13 @@ export default function ScrollColorEngine({ theme = 'blue' }) {
 
     applyScrollColors();
     window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('pv-lenis-scroll', scheduleUpdate, { passive: true });
     window.addEventListener('resize', scheduleUpdate, { passive: true });
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('pv-lenis-scroll', scheduleUpdate);
       window.removeEventListener('resize', scheduleUpdate);
     };
   }, [theme]);
@@ -163,7 +200,10 @@ export default function ScrollColorEngine({ theme = 'blue' }) {
       {showTopBtn && (
         <button
           type="button"
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          onClick={() => {
+            if (window.__pvLenis) window.__pvLenis.scrollTo(0);
+            else window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
           aria-label="Scroll back to top"
           title="Back to top"
           className="hidden sm:inline-flex fixed bottom-40 right-4 lg:bottom-22 lg:right-6 z-30 w-10 h-10 rounded-full bg-[#3B0A18] text-white border border-white/25 shadow-lg items-center justify-center hover:scale-110 active:scale-95 transition-all"
