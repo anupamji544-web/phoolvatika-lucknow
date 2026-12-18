@@ -992,3 +992,24 @@ html[data-theme='emerald'] .to-\[\#5B0E24\] {
     animation: none !important;
   }
 }
+
+/* Hide redundant OS arrow only when unified Combined Floral Spear + Lotus Cursor is active over non-input surfaces */
+html.pv-cursor-hidden,
+html.pv-cursor-hidden body,
+html.pv-cursor-hidden a,
+html.pv-cursor-hidden button,
+html.pv-cursor-hidden [role='button'],
+html.pv-cursor-hidden .pv-card-sheen {
+  cursor: none !important;
+}
+
+html.pv-cursor-hidden input,
+html.pv-cursor-hidden textarea,
+html.pv-cursor-hidden [contenteditable='true'] {
+  cursor: text !important;
+}
+
+html.pv-cursor-hidden select,
+html.pv-cursor-hidden option {
+  cursor: pointer !important;
+}
