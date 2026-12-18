@@ -993,13 +993,9 @@ html[data-theme='emerald'] .to-\[\#5B0E24\] {
   }
 }
 
-/* Hide redundant OS arrow only when unified Combined Floral Spear + Lotus Cursor is active over non-input surfaces */
+/* Hide ALL redundant OS cursors across buttons, cards, links, images, and text when combined Floral Pointer + Lotus is active */
 html.pv-cursor-hidden,
-html.pv-cursor-hidden body,
-html.pv-cursor-hidden a,
-html.pv-cursor-hidden button,
-html.pv-cursor-hidden [role='button'],
-html.pv-cursor-hidden .pv-card-sheen {
+html.pv-cursor-hidden * {
   cursor: none !important;
 }
 

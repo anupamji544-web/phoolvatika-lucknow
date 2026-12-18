@@ -106,7 +106,7 @@ export default function FloralCursor() {
       const el = target instanceof Element ? target : null;
       const isInput = Boolean(el?.closest('input, textarea, select, [contenteditable="true"]'));
       const customLabelEl = el?.closest('[data-cursor]');
-      const interactiveEl = el?.closest('a, button, [role="button"], .pv-card-sheen');
+      const interactiveEl = el?.closest('a, button, [role="button"], .pv-card-sheen, .cursor-pointer');
 
       if (isInput) {
         pointer.mode = 'input';
@@ -164,7 +164,7 @@ export default function FloralCursor() {
       });
     };
 
-    // Unified Single-Canvas Frame: Combined Floral Spear Pointer + Attached Rotating Lotus + Orbiting Stars + Petals
+    // Single Unified Cursor Frame: Zero distance gap — Lotus Crown, Orbiting Stars, Precision Pointer & Trail all share exact (pointer.x, pointer.y)
     const drawFrame = (now) => {
       const dt = Math.min(32, Math.max(1, now - pointer.lastDrawTime));
       pointer.lastDrawTime = now;
@@ -172,20 +172,16 @@ export default function FloralCursor() {
 
       ctx.clearRect(0, 0, viewW, viewH);
 
-      // Attach Rotating Lotus Core directly to the pointer body stem so both form ONE combined cursor
-      const lotusCenterX = pointer.x + 12;
-      const lotusCenterY = pointer.y + 13;
-
-      // 1. Snappy golden-rose silk trail emerging directly from the lotus core
-      while (ribbonPoints.length > 0 && now - ribbonPoints[0].bornAt > 125) {
+      // 1. Snappy golden-rose silk trail directly from exact pointer coordinate (0px gap)
+      while (ribbonPoints.length > 0 && now - ribbonPoints[0].bornAt > 120) {
         ribbonPoints.shift();
       }
       if (ribbonPoints.length >= 1 && pointer.visible && pointer.mode !== 'input') {
-        const pts = [...ribbonPoints, { x: lotusCenterX, y: lotusCenterY, bornAt: now }];
+        const pts = [...ribbonPoints, { x: pointer.x, y: pointer.y, bornAt: now }];
         for (let i = 1; i < pts.length; i += 1) {
           const p0 = pts[i - 1];
           const p1 = pts[i];
-          const ageNorm = Math.max(0, 1 - (now - p1.bornAt) / 125);
+          const ageNorm = Math.max(0, 1 - (now - p1.bornAt) / 120);
           const segFrac = i / pts.length;
           ctx.beginPath();
           ctx.moveTo(p0.x, p0.y);
@@ -200,7 +196,7 @@ export default function FloralCursor() {
         }
       }
 
-      // 2. Click floral shockwaves centered cleanly on click hotspot (pointer.x, pointer.y)
+      // 2. Click shockwaves centered cleanly at click hotspot (pointer.x, pointer.y)
       for (let i = shockwaves.length - 1; i >= 0; i -= 1) {
         const sw = shockwaves[i];
         sw.radius += 3.2 * dtScale;
@@ -246,18 +242,18 @@ export default function FloralCursor() {
         ctx.restore();
       }
 
-      // 4. Unified Combined Cursor (Rotating 8-Petal Lotus Crown + Orbiting Stars + Precision Spear Tip at exact 0,0 hotspot)
+      // 4. Unified Co-Centered Cursor: Precision Tip + Rotating 8-Petal Lotus + Twin Stars all centered at exact (pointer.x, pointer.y) -> 0px distance gap!
       if (pointer.visible && pointer.mode !== 'input') {
         pointer.scale += (pointer.targetScale - pointer.scale) * 0.58;
         pointer.spinAngle = (pointer.spinAngle + 0.026 * dtScale) % (Math.PI * 2);
 
         const isInteractive = pointer.mode === 'interactive';
-        const lotusR = 13.5 * pointer.scale;
+        const lotusR = 16 * pointer.scale;
 
-        // 4A. Rotating 8-Petal Sacred Lotus Crown attached directly under the pointer spear wing
         ctx.save();
-        ctx.translate(lotusCenterX, lotusCenterY);
+        ctx.translate(pointer.x, pointer.y);
 
+        // 4A. Rotating 8-Petal Sacred Lotus Mandala centered directly at (0, 0)
         ctx.save();
         ctx.rotate(pointer.spinAngle);
 
@@ -265,28 +261,42 @@ export default function FloralCursor() {
         ctx.arc(0, 0, lotusR, 0, Math.PI * 2);
         ctx.setLineDash([2.5, 4]);
         ctx.strokeStyle = isInteractive ? 'rgba(251, 113, 133, 0.95)' : 'rgba(56, 189, 248, 0.85)';
-        ctx.lineWidth = 1.15;
+        ctx.lineWidth = 1.25;
         ctx.stroke();
         ctx.setLineDash([]);
 
-        const innerR = lotusR * 0.38;
-        const outerR = lotusR * 1.05;
-        const spread = lotusR * 0.24;
+        const innerR = lotusR * 0.44;
+        const outerR = lotusR * 1.04;
+        const spread = lotusR * 0.21;
         for (let i = 0; i < 8; i += 1) {
           ctx.save();
           ctx.rotate((i / 8) * Math.PI * 2);
           ctx.beginPath();
           ctx.moveTo(0, -outerR);
-          ctx.bezierCurveTo(spread, -outerR + spread * 1.25, spread, -innerR - spread * 0.6, 0, -innerR);
-          ctx.bezierCurveTo(-spread, -innerR - spread * 0.6, -spread, -outerR + spread * 1.25, 0, -outerR);
+          ctx.bezierCurveTo(
+            spread,
+            -outerR + spread * 1.25,
+            spread,
+            -innerR - spread * 0.6,
+            0,
+            -innerR
+          );
+          ctx.bezierCurveTo(
+            -spread,
+            -innerR - spread * 0.6,
+            -spread,
+            -outerR + spread * 1.25,
+            0,
+            -outerR
+          );
           ctx.fillStyle =
             i % 2 === 0
               ? isInteractive
                 ? 'rgba(244, 63, 94, 0.92)'
-                : 'rgba(251, 113, 133, 0.85)'
+                : 'rgba(251, 113, 133, 0.84)'
               : isInteractive
                 ? 'rgba(251, 191, 36, 0.94)'
-                : 'rgba(251, 191, 36, 0.85)';
+                : 'rgba(251, 191, 36, 0.84)';
           ctx.fill();
           ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
           ctx.lineWidth = 0.65;
@@ -295,68 +305,55 @@ export default function FloralCursor() {
         }
         ctx.restore();
 
-        // Twin counter-rotating Golden & Emerald Sparkle Stars on the Lotus perimeter
+        // Twin counter-rotating Golden & Emerald Sparkle Stars joined right on the Lotus ring
         const revAng = -pointer.spinAngle * 1.45;
         drawFourPointStar(
           ctx,
           Math.cos(revAng) * (lotusR + 1.5),
           Math.sin(revAng) * (lotusR + 1.5),
-          4.2,
-          1.35,
+          4.5,
+          1.4,
           '#FDE047'
         );
         drawFourPointStar(
           ctx,
           Math.cos(revAng + Math.PI) * (lotusR + 1.5),
           Math.sin(revAng + Math.PI) * (lotusR + 1.5),
-          3.9,
-          1.25,
+          4.2,
+          1.3,
           '#34D399'
         );
 
-        // Glowing golden lotus pollen center
-        ctx.beginPath();
-        ctx.arc(0, 0, lotusR * 0.25, 0, Math.PI * 2);
-        ctx.fillStyle = '#FDE047';
-        ctx.fill();
-        ctx.strokeStyle = '#FFFFFF';
-        ctx.lineWidth = 0.75;
-        ctx.stroke();
-        ctx.restore();
-
-        // 4B. Precision Floral Pointer Spear locked at exact click hotspot (pointer.x, pointer.y)
+        // 4B. Co-centered Precision Floral Pointer Jewel & Spear fused right into the (0, 0) center hotspot (zero distance gap!)
+        const spearScale = pointer.pressed ? 0.86 : isInteractive ? 1.1 : 1;
         ctx.save();
-        ctx.translate(pointer.x, pointer.y);
-        const spearScale = pointer.pressed ? 0.88 : isInteractive ? 1.08 : 1;
         ctx.scale(spearScale, spearScale);
 
-        const spearGrad = ctx.createLinearGradient(0, 0, 15, 16);
+        const spearGrad = ctx.createLinearGradient(-2, -2, 12, 12);
         spearGrad.addColorStop(0, '#FFFFFF');
         spearGrad.addColorStop(0.35, isInteractive ? '#FBBF24' : '#FB7185');
         spearGrad.addColorStop(1, '#BE123C');
 
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        ctx.lineTo(15, 6.4);
-        ctx.quadraticCurveTo(8.8, 8.6, 6.4, 15);
+        ctx.lineTo(13, 5.4);
+        ctx.quadraticCurveTo(7.4, 7.2, 5.4, 13);
         ctx.closePath();
-
         ctx.fillStyle = spearGrad;
         ctx.fill();
         ctx.lineJoin = 'round';
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 1.55;
         ctx.strokeStyle = '#1E0820';
         ctx.stroke();
 
-        // Tiny bright sparkle star highlight near spear click point
-        if (isInteractive) {
-          drawFourPointStar(ctx, 2.2, 2.2, 3.0, 1.1, '#FFFFFF');
-        } else {
-          ctx.beginPath();
-          ctx.arc(2, 2, 1.1, 0, Math.PI * 2);
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fill();
-        }
+        // Center Glowing 4-Point Pollen Star welded right at exact (0, 0) hotspot
+        drawFourPointStar(ctx, 0, 0, pointer.pressed ? 6.5 : 5.0, 1.9, '#FFFFFF');
+        ctx.beginPath();
+        ctx.arc(0, 0, pointer.pressed ? 3.2 : 2.3, 0, Math.PI * 2);
+        ctx.fillStyle = isInteractive ? '#FBBF24' : '#FB7185';
+        ctx.fill();
+        ctx.restore();
+
         ctx.restore();
 
         // 4C. Contextual Badge Pill drawn in the exact same Canvas2D frame
@@ -368,9 +365,9 @@ export default function FloralCursor() {
           const pillW = textW + 18;
           const pillH = 22;
           const pillX =
-            pointer.x + 28 + pillW > viewW - 10
-              ? Math.max(8, pointer.x - pillW - 16)
-              : pointer.x + 28;
+            pointer.x + 24 + pillW > viewW - 10
+              ? Math.max(8, pointer.x - pillW - 20)
+              : pointer.x + 24;
           const pillY = pointer.y + 30 > viewH - 12 ? Math.max(8, pointer.y - 26) : pointer.y + 4;
 
           ctx.beginPath();
@@ -440,8 +437,8 @@ export default function FloralCursor() {
       const latest = samples[samples.length - 1] || e;
 
       if (!pointer.visible) {
-        pointer.lastX = latest.clientX + 12;
-        pointer.lastY = latest.clientY + 13;
+        pointer.lastX = latest.clientX;
+        pointer.lastY = latest.clientY;
       }
       pointer.x = latest.clientX;
       pointer.y = latest.clientY;
@@ -453,37 +450,33 @@ export default function FloralCursor() {
       if (!isInput) {
         for (let s = 0; s < samples.length; s += 1) {
           const pt = samples[s];
-          const fx = pt.clientX + 12;
-          const fy = pt.clientY + 13;
           const prev = ribbonPoints[ribbonPoints.length - 1];
           const distFromPrev = prev
-            ? Math.hypot(fx - prev.x, fy - prev.y)
-            : Math.hypot(fx - pointer.lastX, fy - pointer.lastY);
+            ? Math.hypot(pt.clientX - prev.x, pt.clientY - prev.y)
+            : Math.hypot(pt.clientX - pointer.lastX, pt.clientY - pointer.lastY);
 
           if (!prev || distFromPrev > 2.5) {
-            ribbonPoints.push({ x: fx, y: fy, bornAt: now });
+            ribbonPoints.push({ x: pt.clientX, y: pt.clientY, bornAt: now });
             if (ribbonPoints.length > 14) ribbonPoints.shift();
           }
         }
 
-        const flowerX = latest.clientX + 12;
-        const flowerY = latest.clientY + 13;
-        const dist = Math.hypot(flowerX - pointer.lastX, flowerY - pointer.lastY);
+        const dist = Math.hypot(latest.clientX - pointer.lastX, latest.clientY - pointer.lastY);
         if (dist >= 7) {
           const moveAng =
-            Math.atan2(flowerY - pointer.lastY, flowerX - pointer.lastX) +
+            Math.atan2(latest.clientY - pointer.lastY, latest.clientX - pointer.lastX) +
             (Math.random() - 0.5) * 0.8;
           const speed = 0.25 + Math.random() * 0.65;
           spawnJoinedPair(
-            flowerX,
-            flowerY,
+            latest.clientX,
+            latest.clientY,
             Math.cos(moveAng) * -speed,
             Math.sin(moveAng) * -speed + 0.25,
             3.1 + Math.random() * 2.0,
             Math.floor(Math.random() * BLOOM_COLORS.length)
           );
-          pointer.lastX = flowerX;
-          pointer.lastY = flowerY;
+          pointer.lastX = latest.clientX;
+          pointer.lastY = latest.clientY;
         }
       }
 
@@ -513,8 +506,8 @@ export default function FloralCursor() {
           const ang = (i / 6) * Math.PI * 2 + Math.random() * 0.2;
           const spd = 1.6 + Math.random() * 1.2;
           spawnJoinedPair(
-            e.clientX + 8,
-            e.clientY + 8,
+            e.clientX,
+            e.clientY,
             Math.cos(ang) * spd,
             Math.sin(ang) * spd,
             3.4 + Math.random() * 1.8,
